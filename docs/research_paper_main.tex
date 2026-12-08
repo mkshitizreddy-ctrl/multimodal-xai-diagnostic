@@ -7,7 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \title{Explainable Pneumonia Classification from Chest X-Rays Using DenseNet-121, CBAM, and Multimodal Fusion}
-\author{Kshitiz Reddy.M \\ M.Tech Artificial Intelligence \\ Bennett University}
+\author{Kshitiz Reddy.M \\ M.Tech Artificial Intelligence \\ Bennett University \\ \small Code: \url{https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic}}
 \date{\today}
 
 \begin{document}
@@ -35,6 +35,35 @@ localization gain did not (+0.063, $p=0.196$). Both vision and fusion models wer
 Calibration Error $\approx 0.135$); temperature scaling and isotonic regression did not meaningfully help,
 whereas label smoothing did, without a statistically confirmed cost to ranking performance.
 \end{abstract}
+
+\clearpage
+\section*{Declaration}
+I, Kshitiz Reddy.M, a student of M.Tech Artificial Intelligence at Bennett University, hereby declare that
+the work presented in this report, titled \emph{``Explainable Pneumonia Classification from Chest X-Rays
+Using DenseNet-121, CBAM, and Multimodal Fusion''}, is my own work.
+
+\medskip
+I further declare that:
+\begin{itemize}
+  \item the design, implementation, experiments and analysis described in this report were carried out by me;
+  \item this work has not been submitted, in whole or in part, for any other degree, diploma or course at this or any other institution;
+  \item all published work, datasets and software used in this report have been acknowledged and cited in the text and in the References;
+  \item the chest X-ray images come from the public pediatric Chest X-Ray Pneumonia dataset (Kermany et al.), and the tabular clinical features used in the fusion experiments are synthetic, not real patient measurements;
+  \item the results reported here are genuine outputs of the experiments described, and the complete source code, configurations and results are publicly available at \url{https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic}.
+\end{itemize}
+
+\vspace{2.5cm}
+\noindent
+\begin{tabular}{@{}ll@{}}
+Signature: & \rule{6cm}{0.4pt} \\[1.2em]
+Name: & Kshitiz Reddy.M \\[0.6em]
+Enrollment No.: & \rule{6cm}{0.4pt} \\[0.6em]
+Programme: & M.Tech Artificial Intelligence, Bennett University \\[0.6em]
+Date: & \rule{6cm}{0.4pt} \\
+\end{tabular}
+
+\clearpage
+
 
 \section{Introduction}
 Pneumonia remains an important use case for computer-aided interpretation of
@@ -262,6 +291,11 @@ patient-linked data, compare explanations with expert annotations, and
 extend the remaining three-seed comparisons and the label-smoothing value
 sweep to five seeds for full statistical consistency with the results
 reported here.
+
+\section*{Code Availability}
+The complete source code, experiment configurations, per-run results and the 147-test suite for this
+report are available at \url{https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic}. The trained vision checkpoint is served by the live
+Streamlit demo linked from the repository README.
 
 \bibliographystyle{plain}
 \bibliography{references}
