@@ -15,17 +15,17 @@ The live demo serves the vision-only model from the latest patient-disjoint, ded
 
 | | |
 |---|---|
-| **Headline result** | **0.998 test AUROC** (DenseNet-121, vision-only) on a **patient-disjoint, deduplicated** split of 5,824 unique images, with SHA-256 checks showing no duplicate images across splits |
+| **Headline result** | **0.998 test AUROC** (DenseNet-121, vision-only) on a **patient-disjoint, deduplicated** split of 5,824 unique images, with SHA-256 checks showing no duplicate images across splits. Patient separation is verified for Pneumonia images only (see Limitations) |
 | **Shortcut audit** | **File size alone reaches 0.980 AUROC** and 18 acquisition features reach 0.986, so a high AUROC by itself does not prove the model reads lung pathology |
 | **Lung-content tests** | With the lungs grayed out the model still reaches 0.976; keeping only the lungs gives 0.975. The signal is spread across many cues, and no single region is necessary |
 | **Robustness** | Padding to a square keeps AUROC at 0.991 but raises the false-negative rate at the 0.5 threshold from 1.4% to 29.7% |
-| **Engineering** | 147 automated tests in CI, SHA-256-verified checkpoint on Hugging Face Hub, live Streamlit demo |
+| **Engineering** | 162 automated tests in CI, SHA-256-verified checkpoint on Hugging Face Hub, live Streamlit demo |
 
 ---
 
 ## Quick start
 
-Try the dashboard locally. No dataset or GPU is needed; the demo checkpoint is downloaded from Hugging Face Hub on first run, so an internet connection is required.
+Try the dashboard locally. No dataset or GPU is needed; the demo checkpoint is downloaded from Hugging Face Hub on first run, so an internet connection is required. Four sample X-rays are included, so you do not need an image of your own.
 
 ```bash
 git clone https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic.git
@@ -157,11 +157,11 @@ Run the test suite:
 python -m pytest -q
 ```
 
-The most recently recorded full test run passed **147 tests**, with eight third-party deprecation warnings. Run the tests locally to verify your environment. For multi-seed experiments, use separate `--checkpoint-dir` and `--log-dir` values to avoid overwriting outputs. Check the relevant YAML configuration and each script's `--help` before running other experiment variants.
+The most recently recorded full test run passed **162 tests**, with eight third-party deprecation warnings. Run the tests locally to verify your environment. For multi-seed experiments, use separate `--checkpoint-dir` and `--log-dir` values to avoid overwriting outputs. Check the relevant YAML configuration and each script's `--help` before running other experiment variants.
 
 ## Reproducing the latest experiment
 
-> **Status: partly verified.** The steps below follow the order and paths hard-coded in the repository's scripts. On the author's machine, `verify_patient_disjoint_dedup.py` and `verify_patient_disjoint_dedup_rho_variants.py` pass on the existing splits, and training and evaluation of the vision model have been rerun for several seeds. The split-generation scripts refuse to overwrite existing output and have not been rerun from scratch. Run them in order and check each script's `--help` where it has one. Generated data (`data/processed*/`), checkpoints, and logs are not committed to Git.
+> **Status: partly verified.** The steps below follow the order and paths hard-coded in the repository's scripts. On the author's machine, `verify_patient_disjoint_dedup.py` and `verify_patient_disjoint_dedup_rho_variants.py` pass on the existing splits, and training and evaluation of the vision model have been rerun for several seeds. In December 2026 the splits were regenerated from a fresh dataset download, and the test split came out identical to the one behind the published results. The split-generation scripts refuse to overwrite existing output. Run them in order and check each script's `--help` where it has one. Generated data (`data/processed*/`), checkpoints, and logs are not committed to Git.
 
 1. **Base data.** Place the source images in `data/raw/images` and run `data/scripts/prepare_pneumonia_dataset.py` to create `data/processed/`.
 2. **Patient-disjoint, deduplicated split** (reads `data/processed`, writes `data/processed_patient_disjoint_dedup_v1`):
@@ -196,7 +196,7 @@ See [`docs/potharaju_comparison.md`](docs/potharaju_comparison.md) for the publi
 
 - Tabular features (including age, gender, temperature, and SpO₂) are synthetic and intentionally correlated with the target at different signal strengths.
 - The dataset is a single pediatric cohort. External validation on independent hospitals and populations has not been performed.
-- Patient IDs are available for pneumonia images but not reliably identifiable for Normal images; patient-level separation cannot be fully verified for the Normal class.
+- Patient IDs are available for pneumonia images but not reliably identifiable for Normal images; patient-level separation cannot be fully verified for the Normal class. In the current split, 52 Normal `IM` numbers occur in more than one split (150 images, 37 of them among the 316 Normal test images). These may or may not be the same children.
 - AUROC values in the latest experiment are near ceiling, so small numerical differences require caution. DeLong p-values were Holm–Bonferroni-adjusted across the five ρ comparisons, but the bootstrap confidence intervals are unadjusted and all comparisons reuse one test set.
 - Grad-CAM and lung-energy fractions are explanatory proxies. Zero heatmaps are a known limitation, and inpainting counterfactuals do not establish causality.
 - The lung-dependence analyses use automatic lung masks from a segmenter trained on adult radiographs (visible defects on consolidated lungs), one frozen checkpoint for the interventions, and three seeds for the retraining variants.

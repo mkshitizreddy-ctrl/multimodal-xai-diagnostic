@@ -272,6 +272,16 @@ def output_label(classes: list[str]) -> str:
 
 DECISION_THRESHOLD = 0.5
 
+# Public test-split images (source and licence: dashboard/samples/README.md). Chosen by file order, not
+# by how well the model does on them.
+SAMPLES_DIR = Path(__file__).parent / "samples"
+SAMPLES = {
+    "Normal 1": "test_0_IM-0003-0001.jpeg",
+    "Normal 2": "test_0_IM-0007-0001.jpeg",
+    "Pneumonia, bacterial": "test_1_person103_bacteria_488.jpeg",
+    "Pneumonia, viral": "test_1_person1608_virus_2786.jpeg",
+}
+
 
 def format_probability(p: float) -> str:
     """Percent string that never shows a small non-zero probability as exactly 0.0%."""
@@ -471,18 +481,26 @@ def main():
         type=["png", "jpg", "jpeg"],
     )
 
-    if uploaded_file is None:
-        st.info("Upload a PNG/JPG chest X-ray to get started.")
+    sample_name = st.selectbox(
+        "Or try a sample X-ray from the held-out test set",
+        list(SAMPLES),
+        index=None,
+        placeholder="Choose a sample",
+        disabled=uploaded_file is not None,
+    )
+
+    if uploaded_file is None and sample_name is None:
+        st.info("Upload a PNG/JPG chest X-ray or choose a sample to get started.")
         return
 
-    pil_image = Image.open(uploaded_file)
+    pil_image = Image.open(uploaded_file or SAMPLES_DIR / SAMPLES[sample_name])
     image_tensor = preprocess_image(pil_image)
 
     col1, col2 = st.columns([1, 2])
     with col1:
         render_viewport(
             pil_image.convert("RGB"),
-            "uploaded study",
+            "uploaded study" if uploaded_file else "sample study",
             metric=f"{pil_image.size[0]}×{pil_image.size[1]}",
         )
 

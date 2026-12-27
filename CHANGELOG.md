@@ -7,6 +7,8 @@ Tags: `v1.0` and `v2.0` are earlier snapshots (August 2026). `v3.0` marks the st
 October 2026 patient-disjoint audit. The `v0.x` headings below are internal phase labels, not tags.
 
 ## [Unreleased]
+- Demo: four sample X-rays from the test split (CC BY 4.0) can be chosen instead of uploading a file, with a headless test of the page
+- Docs: README states next to the headline result that patient separation is verified for Pneumonia images only, gives the audit counts for shared Normal numbers, and records that the splits were regenerated from a fresh download
 - Reorganization: 144 loose result files moved from `docs/` into `docs/results/<group>/`, with every reference updated; added `docs/README.md` and `configs/README.md` indexes. No result value changed. `benchmark_latency.py` is now in `scripts/` and `inspect_duplicate_images.py` in `data/scripts/`
 - Research: outside-hospital test on VinDr-PCXR (`data/scripts/prepare_vindr_pcxr.py`, `src/explain/external_eval.py`), with the outcome definitions and the primary comparison fixed before the first run. Code and tests only; the dataset is restricted and stays out of the repository
 - Tooling: `data/scripts/audit_dataset.py` (label, patient-overlap and near-duplicate checks) and `scripts/run_lung_comparison.py` (resumable launcher for the 12 lung-dependence runs), with tests

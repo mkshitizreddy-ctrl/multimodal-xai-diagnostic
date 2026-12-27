@@ -28,6 +28,7 @@ from torch.utils.data import DataLoader, Dataset
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from data.scripts.audit_dataset import patient_key
 from data.scripts.prepare_vindr_pcxr import OUTCOMES
 from src.data.dataset import ChestXrayDataset
 from src.data.lung_masking import centered_box
@@ -122,6 +123,11 @@ def main():
 
     truth = {name: sets[name][0].df["Pneumonia"].to_numpy() > 0.5 for name in ("val", "internal")}
     targets = {"internal": (truth["internal"], np.ones(len(truth["internal"]), dtype=bool), "internal")}
+    # Sensitivity analysis: Normal files whose IM number also occurs in training or validation left out.
+    seen = pd.concat([pd.read_csv(f"{BASE}/{s}.csv")["Image Index"] for s in ("train", "val")])
+    earlier = set(seen.map(patient_key))
+    unique = np.array([patient_key(n) not in earlier for n in sets["internal"][0].df["Image Index"]])
+    targets["internal_unshared_ids"] = (truth["internal"], unique, "internal")
     for outcome in OUTCOMES:
         values = external[outcome].to_numpy()
         targets[outcome] = (values > 0.5, ~np.isnan(values), "external")

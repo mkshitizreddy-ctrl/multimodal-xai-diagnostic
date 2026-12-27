@@ -1,9 +1,7 @@
 """
 Tests for the pure-logic helper functions in dashboard/app.py
-(preprocessing and chart building). Doesn't test Streamlit's rendering
-itself — that's covered by manually running `streamlit run dashboard/app.py`
-and confirming it boots (see README) — just the functions that don't
-depend on Streamlit's script-run context.
+(preprocessing and chart building), plus one headless run of the whole page
+with a sample X-ray. How the page looks is still checked by hand.
 """
 
 import sys
@@ -153,3 +151,14 @@ def test_format_probability_never_shows_small_nonzero_as_zero():
     assert dashboard_app.format_probability(0.0) == "0.0%"
     assert dashboard_app.format_probability(0.015) == "1.5%"
     assert "<0.1%" in dashboard_app.verdict_text(["Pneumonia"], 0.0004)
+
+
+def test_choosing_a_sample_runs_the_whole_page():
+    from streamlit.testing.v1 import AppTest
+
+    assert all((dashboard_app.SAMPLES_DIR / name).is_file() for name in dashboard_app.SAMPLES.values())
+    app = AppTest.from_file("dashboard/app.py", default_timeout=120).run()
+    assert not app.exception
+    app.selectbox[0].select("Pneumonia, bacterial").run()
+    assert not app.exception
+    assert any("Predicted probabilities" in block.value for block in app.markdown)
