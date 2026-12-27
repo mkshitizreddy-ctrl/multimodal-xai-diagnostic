@@ -1,0 +1,3 @@
+image_a,split_a,label_a,image_b,split_b,label_b,differing_bits
+train_1_person1126_virus_1853.jpeg,train,1,test_1_person74_virus_135.jpeg,val,1,8
+train_1_person1579_bacteria_4133.jpeg,train,1,test_1_person74_virus_135.jpeg,val,1,7

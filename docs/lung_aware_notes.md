@@ -6,6 +6,9 @@ changes how much of the image the model needs. Results: `docs/lung_aware_eval/`
 (`lung_aware_summary.md`, per-checkpoint folders). Code: `src/data/lung_masking.py`,
 `src/explain/cache_split_masks.py`, `src/explain/lung_aware_eval.py`.
 
+**December 2026 rerun:** the main results were reproduced from scratch, but the thorax-only models' scores
+on inputs they were not trained for moved by up to 0.1. See [`rerun_2026_12/`](rerun_2026_12/README.md).
+
 ## Variants
 
 All variants use the same split, hyperparameters and early-stopping rule; only the data differ. Masks are
@@ -43,7 +46,8 @@ so sensitivity and specificity are not comparable across rows; compare AUROC.
   0.9879 for the baseline on thorax-only input) but does not remove the outside-thorax signal: outside-thorax
   AUROC is 0.957 versus 0.967, and the margin-only AUROC is 0.936 versus 0.942, both within seed spread.
   Training on full images half the time leaves the other cues available.
-- Thorax-only training removes most of the outside signal: outside-thorax AUROC falls to 0.744 (seed
+- Thorax-only training removes most of the outside signal: outside-thorax AUROC falls to 0.744 (0.796 in the
+  December rerun; seed
   range 0.685 to 0.855) and margin-only to 0.679. The one-seed spread is large (seed 2024 differs from the
   other two), so the size of the drop is uncertain.
 - The `outside_thorax_no_margin` condition (16% of the image) stays near 0.85 to 0.89 for all three

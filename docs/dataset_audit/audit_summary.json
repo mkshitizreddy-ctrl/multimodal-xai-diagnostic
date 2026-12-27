@@ -1,0 +1,51 @@
+{
+  "images": 5824,
+  "by_split_and_label": {
+    "test": {
+      "0": 316,
+      "1": 849
+    },
+    "train": {
+      "0": 1010,
+      "1": 2717
+    },
+    "val": {
+      "0": 253,
+      "1": 679
+    }
+  },
+  "by_split_and_subtype": {
+    "test": {
+      "bacteria": 525,
+      "normal": 316,
+      "virus": 324
+    },
+    "train": {
+      "bacteria": 1785,
+      "normal": 1010,
+      "virus": 932
+    },
+    "val": {
+      "bacteria": 450,
+      "normal": 253,
+      "virus": 229
+    }
+  },
+  "label_mismatches": 0,
+  "exact_duplicate_images": 0,
+  "near_duplicate_pairs_across_splits": 2,
+  "near_duplicate_pairs_with_different_labels": 0,
+  "pneumonia_patients": {
+    "patient_keys": 1674,
+    "keys_in_several_splits": 0,
+    "images_affected": 0,
+    "test_images_affected": 0
+  },
+  "normal_im_numbers": {
+    "patient_keys": 1443,
+    "keys_in_several_splits": 52,
+    "images_affected": 150,
+    "test_images_affected": 37
+  },
+  "test_split_matches_published_results": true
+}

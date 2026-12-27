@@ -168,7 +168,9 @@ Three observations follow. First, a model that sees only the dilated thorax matc
 full image (0.9972 against 0.9879 for the baseline) but does not remove the outside signal (0.957 against
 0.967 for the region outside the thorax; 0.936 against 0.942 for the margin alone), differences of about 0.01
 or less that are comparable to seed-to-seed variation; training on full images half the time leaves the other cues available. Third, thorax-only training
-removes most of the outside signal (0.744, seed range 0.685--0.855), but the size of this drop is uncertain.
+removes most of the outside signal (0.744, seed range 0.685--0.855), but the size of this drop is uncertain:
+a full retraining in December 2026 with the same seeds and near-identical masks gave 0.796, while each
+variant's AUROC on its own training input was reproduced to within 0.0002.
 The thorax-only models are out of distribution on unmasked images, which explains their lower and more
 variable original-image AUROC.
 
