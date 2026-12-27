@@ -18,6 +18,7 @@ own repo once you've uploaded a checkpoint there.
 
 import base64
 import hashlib
+import html
 import io
 import os
 import sys
@@ -349,6 +350,7 @@ SAMPLES = {
 
 REPO_URL = "https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic"
 FINDINGS_FIGURE = Path(__file__).resolve().parents[1] / "docs" / "assets" / "evidence_dark.svg"
+TRANSFER_FIGURE = FINDINGS_FIGURE.with_name("transfer_dark.svg")
 
 
 def sample_label(name: str) -> str:
@@ -412,22 +414,31 @@ def render_findings():
     text_col, figure_col = st.columns([2, 3], gap="large")
     with text_col:
         st.markdown(
-            "On this dataset, almost any part of the picture gives nearly the same result. A model that "
-            "never sees outside the lungs scores as well as one that sees everything, and **the file size "
-            "alone** scores 0.980.\n\n"
+            "**Not at another hospital.** This kind of model scores 0.997 on X-rays from its own dataset and "
+            "about 0.65 on children's X-rays from Vietnam, where 0.5 is guessing. There it missed most of "
+            "the pneumonia.\n\n"
+            "Training on the lungs only did not help."
+        )
+    with figure_col:
+        render_svg(TRANSFER_FIGURE, "Test AUROC on the model's own dataset and at an outside hospital")
+    text_col, figure_col = st.columns([2, 3], gap="large")
+    with text_col:
+        st.markdown(
+            "**The high score was a weak sign.** On its own dataset, almost any part of the picture gives "
+            "nearly the same result. A model that never sees outside the lungs scores as well as one that "
+            "sees everything, and the file size alone scores 0.980.\n\n"
             "So a high score does not show that the model reads pneumonia in the lungs. It may be using "
             "how the images were taken and saved.\n\n"
             f"[Read the study]({REPO_URL})"
         )
     with figure_col:
-        render_svg(FINDINGS_FIGURE)
+        render_svg(FINDINGS_FIGURE, "Test AUROC by what the model was shown")
 
 
-def render_svg(path: Path):
+def render_svg(path: Path, alt: str):
     data = base64.b64encode(path.read_bytes()).decode("ascii")
     st.markdown(
-        f'<img src="data:image/svg+xml;base64,{data}" style="width:100%" '
-        'alt="Dot chart of test AUROC by what the model was shown">',
+        f'<img src="data:image/svg+xml;base64,{data}" style="width:100%" alt="{html.escape(alt)}">',
         unsafe_allow_html=True,
     )
 

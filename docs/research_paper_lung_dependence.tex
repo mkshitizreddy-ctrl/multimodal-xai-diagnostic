@@ -194,6 +194,45 @@ bands still encode the original aspect ratio, so padding alone does not show tha
 Keeping only the central square, with neither stretching nor bands, gives $0.9969\pm0.0004$ and at least 0.988 in
 each bin, so a visible trace of the aspect ratio is not needed either.
 
+\subsection{Outside-hospital test}
+\label{sec:external}
+The twelve lung-comparison models were applied without any adaptation to the test split of
+VinDr-PCXR~\cite{pham2023pedicxr}, 1,397 radiographs of children under ten from Vietnam. The outcome definitions, the
+primary comparison (thorax-only minus baseline AUROC, averaged over three seeds) and the paired image-level
+bootstrap (2,000 resamples) were fixed before any model was run. The primary outcome compares images labelled
+pneumonia or bronchopneumonia ($n=170$) with images labelled no finding ($n=907$). Thresholds maximise the
+Youden index on the original validation split. Each model received its own kind of input.
+
+\begin{table}[htbp]
+\centering
+\caption{Outside-hospital test on the primary outcome, mean $\pm$ SD over three seeds. Internal AUROC is on the
+original 1,165-image test split, for the same retrained models.}
+\label{tab:external}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Trained on & Internal AUROC & Outside AUROC & Sensitivity & Specificity \\
+\midrule
+Full image & $0.9973\pm0.0011$ & $0.652\pm0.042$ & 0.149 & 0.936 \\
+Dilated thorax only & $0.9977\pm0.0008$ & $0.651\pm0.008$ & 0.165 & 0.943 \\
+Fixed central box & $0.9965\pm0.0012$ & $0.628\pm0.027$ & 0.312 & 0.834 \\
+Random background & $0.9973\pm0.0006$ & $0.673\pm0.040$ & 0.096 & 0.980 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every variant lost most of its ranking performance (Table~\ref{tab:external}). The primary comparison showed no
+benefit of thorax-only training: $-0.001$ (95\% CI: $-0.025$ to $0.023$; per-seed range $-0.053$ to $0.046$). The
+random-background models scored $0.021$ higher than the baseline (95\% CI: $0.005$ to $0.038$), but this was not
+the primary comparison, the interval does not include training variability, and the per-seed differences range
+from $-0.039$ to $0.106$, so we do not claim an improvement. Restricting the outcome to pneumonia alone, or
+comparing with all other images, gave the same picture (baseline 0.655 and 0.645, thorax-only 0.652 and 0.642).
+
+A similar drop was reported for a dual-view ensemble trained on the same source data (0.976 to
+0.742)~\cite{alam2026transportability}. The cause cannot be identified here, because hospital, equipment, case mix
+and labelling practice change together, and part of the drop may reflect different label definitions. The lung
+masks may also be worse on these images: 48 of 1,397 cover less than 10\% of the image (2 of 1,165 internally).
+
 \subsection{Summary}
 Test AUROC of about 0.997 is reproduced from the dilated thorax alone, from a fixed central box alone, and (at
 0.96) from the region outside the lungs alone, while the label is recoverable from file size alone (0.980).
@@ -201,5 +240,6 @@ The network is not insensitive to lung content, since removing the lungs costs f
 matched displaced region costs and the lung fraction of Grad-CAM tracks part of that effect, but no single
 region, outline or cue is necessary. The 0.998 AUROC therefore says little about which evidence the model
 uses. The experiments neither show that any of these models reads lung pathology nor support a claim of
-clinical validity, and random-background training did not reduce reliance on non-lung regions, whereas
+clinical validity. At an outside hospital, full-image and thorax-only models both fell to an AUROC of about 0.65.
+Random-background training did not reduce reliance on non-lung regions, whereas
 thorax-only training removed most of it by construction.

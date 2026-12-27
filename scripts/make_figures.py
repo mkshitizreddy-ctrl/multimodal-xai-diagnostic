@@ -1,7 +1,7 @@
-"""Draw the README and demo figure from the committed result files.
+"""Draw the README and demo figures from the committed result files.
 
-Reads the summary CSVs in docs/ (no model, dataset or GPU needed) and writes
-docs/assets/evidence_light.svg and evidence_dark.svg.
+Reads the summary CSVs in docs/ (no model, dataset or GPU needed) and writes, in a light and a dark
+version, docs/assets/evidence_*.svg (what the score needs) and transfer_*.svg (the outside hospital).
 
 Usage:
     python scripts/make_figures.py
@@ -17,8 +17,22 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
 THEMES = {
-    "light": {"bg": "#ffffff", "text": "#191919", "muted": "#666666", "grid": "#e6e6e6", "mark": "#257de0"},
-    "dark": {"bg": "#0B0D0F", "text": "#E7E9EC", "muted": "#9AA1AD", "grid": "#262B32", "mark": "#338ced"},
+    "light": {
+        "bg": "#ffffff",
+        "text": "#191919",
+        "muted": "#666666",
+        "grid": "#e6e6e6",
+        "mark": "#257de0",
+        "mark2": "#f47230",
+    },
+    "dark": {
+        "bg": "#0B0D0F",
+        "text": "#E7E9EC",
+        "muted": "#9AA1AD",
+        "grid": "#262B32",
+        "mark": "#338ced",
+        "mark2": "#e76624",
+    },
 }
 X_MIN = 0.93
 
@@ -125,13 +139,60 @@ def draw(groups, theme: dict, path: Path) -> None:
     plt.close(fig)
 
 
+def draw_transfer(table: pd.DataFrame, theme: dict, path: Path) -> None:
+    """Own-dataset AUROC against the outside hospital, with each training run shown outside."""
+    labels = {
+        "baseline": "Whole X-ray",
+        "thorax_only": "Lungs only",
+        "fixed_box": "Same centre box",
+        "random_background": "Lungs only, half the time",
+    }
+    fig, ax = plt.subplots(figsize=(9, 3.5), facecolor=theme["bg"])
+    ax.set_facecolor(theme["bg"])
+    for row, (group, label) in enumerate(labels.items()):
+        part = table[table["group"] == group]
+        inside = part.loc[part["target"] == "internal", "auroc"].mean()
+        outside = part.loc[part["target"] == "primary", "auroc"]
+        y = -row
+        ax.text(
+            -0.44, y, label, transform=ax.get_yaxis_transform(), color=theme["text"], fontsize=12, va="center"
+        )
+        ax.hlines(y, outside.mean(), inside, color=theme["grid"], linewidth=2, zorder=1)
+        ax.plot(outside, [y] * len(outside), "|", markersize=13, color=theme["mark2"], zorder=2)
+        for value, color, name in (
+            (inside, "mark", "Own dataset"),
+            (outside.mean(), "mark2", "Outside hospital"),
+        ):
+            ax.plot(value, y, "o", markersize=11, color=theme[color], markeredgecolor=theme["bg"],
+                    markeredgewidth=1.5, zorder=3, clip_on=False,
+                    label=name if row == 0 else None)  # fmt: skip
+            ax.annotate(f"{value:.3f}", (value, y), (0, 11), textcoords="offset points", ha="center",
+                        color=theme["text"], fontsize=11)  # fmt: skip
+    ax.set_xlim(0.5, 1.0)
+    ax.set_ylim(-3.6, 0.7)
+    ax.set_yticks([])
+    ax.set_xticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
+    ax.tick_params(axis="x", colors=theme["muted"], length=0, labelsize=10)
+    ax.set_xlabel("Test AUROC (0.5 is guessing, 1.0 is perfect)", color=theme["muted"], fontsize=10)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    legend = ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2, frameon=False, fontsize=11)
+    for text in legend.get_texts():
+        text.set_color(theme["text"])
+    fig.subplots_adjust(left=0.33, right=0.95, top=0.89, bottom=0.17)
+    fig.savefig(path, facecolor=theme["bg"], metadata={"Date": None})
+    plt.close(fig)
+
+
 def main():
     matplotlib.rcParams.update({"font.family": "DejaVu Sans", "svg.hashsalt": "figures"})
     groups = load_groups(ROOT / "docs")
+    outside = pd.read_csv(ROOT / "docs" / "external_test" / "test" / "per_model.csv")
     for name, theme in THEMES.items():
         path = ROOT / "docs" / "assets" / f"evidence_{name}.svg"
         draw(groups, theme, path)
-        print(f"wrote {path.relative_to(ROOT)}")
+        draw_transfer(outside, theme, path.with_name(f"transfer_{name}.svg"))
+        print(f"wrote {path.relative_to(ROOT)} and transfer_{name}.svg")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+target,comparison,difference,ci_low,ci_high,min_seed,max_seed
+internal,random_background - baseline,-0.0,-0.0009,0.001,-0.0009,0.001
+internal,thorax_only - baseline,0.0004,-0.0005,0.0015,-0.001,0.0021
+internal,fixed_box - baseline,-0.0008,-0.0032,0.0009,-0.001,-0.0005
+internal_unshared_ids,random_background - baseline,-0.0,-0.001,0.001,-0.001,0.0011
+internal_unshared_ids,thorax_only - baseline,0.0005,-0.0004,0.0017,-0.0008,0.0022
+internal_unshared_ids,fixed_box - baseline,-0.001,-0.0035,0.0011,-0.0013,-0.0006
+primary,random_background - baseline,0.0211,0.0048,0.0384,-0.0391,0.1064
+primary,thorax_only - baseline,-0.0008,-0.0253,0.0227,-0.0529,0.0458
+primary,fixed_box - baseline,-0.0234,-0.048,0.0011,-0.0611,0.0033
+pneumonia_only,random_background - baseline,0.0198,0.0004,0.0391,-0.0331,0.1053
+pneumonia_only,thorax_only - baseline,-0.0028,-0.036,0.0304,-0.0537,0.0506
+pneumonia_only,fixed_box - baseline,-0.0277,-0.0625,0.0068,-0.0626,-0.0048
+versus_all,random_background - baseline,0.017,-0.0001,0.034,-0.0368,0.0944
+versus_all,thorax_only - baseline,-0.0021,-0.0266,0.0214,-0.0474,0.0421
+versus_all,fixed_box - baseline,-0.0267,-0.0509,-0.0034,-0.0561,-0.0077

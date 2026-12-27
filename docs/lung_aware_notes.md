@@ -9,6 +9,10 @@ changes how much of the image the model needs. Results: `docs/lung_aware_eval/`
 **December 2026 rerun:** the main results were reproduced from scratch, but the thorax-only models' scores
 on inputs they were not trained for moved by up to 0.1. See [`rerun_2026_12/`](rerun_2026_12/README.md).
 
+**Outside-hospital test (December 2026):** on children's X-rays from Vietnam the baseline and thorax-only models
+both fall to AUROC 0.65, so restricting training to the thorax did not help there. See
+[`external_test/`](external_test/README.md).
+
 ## Variants
 
 All variants use the same split, hyperparameters and early-stopping rule; only the data differ. Masks are

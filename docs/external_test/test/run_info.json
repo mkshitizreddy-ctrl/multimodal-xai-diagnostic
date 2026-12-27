@@ -1,0 +1,27 @@
+{
+  "lung_masks": {
+    "val": {
+      "images": 932,
+      "median_lung_area": 0.378,
+      "lung_area_below_10_percent": 0
+    },
+    "internal": {
+      "images": 1165,
+      "median_lung_area": 0.382,
+      "lung_area_below_10_percent": 2
+    },
+    "external": {
+      "images": 1397,
+      "median_lung_area": 0.245,
+      "lung_area_below_10_percent": 48
+    }
+  },
+  "bootstrap": 2000,
+  "seeds": [
+    42,
+    123,
+    2024
+  ],
+  "box_fraction": 0.72,
+  "mask_dilation_px": 8.0
+}

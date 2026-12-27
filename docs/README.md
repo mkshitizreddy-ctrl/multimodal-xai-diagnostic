@@ -6,6 +6,7 @@
 |---|---|
 | [Detailed results](detailed_results.md) | The numbers, intervals and caveats behind the README |
 | [Setup and reproduction](reproduce.md) | Training, evaluation and split-building commands |
+| [Outside-hospital test](external_test/README.md) | All 12 models on children's X-rays from Vietnam: 0.997 falls to about 0.65 |
 | [Lung-dependence results](lung_aware_notes.md) | Full image vs lungs only vs fixed box, 3 seeds each |
 | [December 2026 rerun](rerun_2026_12/README.md) | All 12 models trained again: what matched and what moved |
 | [Latest experiment report](patient_disjoint_dedup_rho_experiment_report_v1.md) | Patient-disjoint, deduplicated split and Grad-CAM checks |

@@ -40,7 +40,8 @@ Only the named region is kept and the rest is filled with mid-gray. The thorax i
    on its own. No single cue tested is necessary (`cue_perturbation_notes.md`, `mask_dilation_notes.md`).
 3. Therefore the test AUROC of 0.998 overstates the anatomical diagnostic evidence the model uses on this
    dataset. This shows sufficiency and redundancy, not that the model uses the margin on normal inputs.
-4. External validation on a different source would be the real test; none is available here.
+4. External validation on a different source is the real test. It was run in December 2026: AUROC falls to about
+   0.65 for whole-image and lungs-only models alike ([`external_test/`](external_test/README.md)).
 
 ## Limits
 

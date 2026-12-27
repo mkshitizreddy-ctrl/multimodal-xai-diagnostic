@@ -164,6 +164,7 @@ def test_choosing_a_sample_runs_the_whole_page():
     assert not app.exception
     assert any("Model predicts" in block.value for block in app.markdown)
     assert dashboard_app.FINDINGS_FIGURE.is_file()
+    assert dashboard_app.TRANSFER_FIGURE.is_file()
 
 
 def test_score_card_names_the_prediction_and_the_side_of_the_cut_off():

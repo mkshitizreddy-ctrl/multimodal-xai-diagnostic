@@ -1,6 +1,10 @@
 # Detailed results
 
-The numbers behind the [README](../README.md) summary, all on the same 1,165-image test split.
+The numbers behind the [README](../README.md) summary. Except for the outside-hospital test, everything uses the same 1,165-image test split.
+
+## Outside-hospital test
+
+On the VinDr-PCXR test split (170 pneumonia, 907 no finding) mean AUROC over three runs is 0.652 for whole-X-ray models, 0.651 for lungs only, 0.628 for a fixed centre box and 0.673 when half the training images were lungs only. The main comparison, lungs only minus whole X-ray, is -0.001 (95% interval -0.025 to 0.023). Method, sensitivity and caveats: [`external_test/`](external_test/README.md).
 
 ## Latest experiment: patient-disjoint, deduplicated evaluation
 

@@ -1,6 +1,6 @@
 # Can you trust a 0.998 pneumonia classifier?
 
-An explainable-AI study of pneumonia detection in children's chest X-rays. The model scores 0.998 AUROC, so the project asks what that score is really based on.
+An explainable-AI study of pneumonia detection in children's chest X-rays. The model scores 0.998 AUROC on its own test set. **At another hospital it falls to about 0.65**, and training on the lungs only did not prevent that.
 
 [![Tests](https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic/actions/workflows/tests.yml/badge.svg)](https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic/actions)
 
@@ -8,7 +8,20 @@ An explainable-AI study of pneumonia detection in children's chest X-rays. The m
 
 > **Research prototype only.** Not clinically validated; do not use it for medical decisions.
 
-## The main finding
+## 1. The score does not travel
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/transfer_dark.svg">
+  <img src="docs/assets/transfer_light.svg" alt="Test AUROC on the model's own dataset and at an outside hospital. Every kind of model falls from about 0.997 to between 0.63 and 0.67.">
+</picture>
+
+- **Every model fell from about 0.997 to between 0.63 and 0.67** on 1,077 children's X-rays from Vietnam. Guessing scores 0.5.
+- **Lungs-only training did not help.** Its difference from whole-X-ray training was -0.001 (95% interval -0.025 to 0.023).
+- **Most pneumonia was missed.** At the original threshold, the whole-X-ray models found 15% of it, against 97% on their own test set.
+
+The outcome and the main comparison were fixed before the test ran. Hospitals also label pneumonia differently, so part of the drop may not be model error. Details: [`docs/external_test/`](docs/external_test/README.md).
+
+## 2. The score was never good evidence
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/evidence_dark.svg">
@@ -19,7 +32,7 @@ An explainable-AI study of pneumonia detection in children's chest X-rays. The m
 - **The label leaks through the file itself.** The file size alone reaches 0.980, without looking at the X-ray.
 - **So a high score is not evidence that the model reads pneumonia in the lungs.** These results do not show which cue it uses either.
 
-Each dot in the first two groups is the mean of three training runs. Test set: 1,165 images.
+Each dot in the first two groups is the mean of three training runs. Test set: 1,165 images from the original dataset.
 
 ## The demo
 
@@ -79,12 +92,12 @@ docs/       Reports and result files (index: docs/README.md)
 ## Limitations
 
 - Tabular features (including age, gender, temperature, and SpO₂) are synthetic and intentionally correlated with the target at different signal strengths.
-- The dataset is a single pediatric cohort. External validation on independent hospitals and populations has not been performed.
+- The models were trained on a single pediatric cohort. The one outside test so far (VinDr-PCXR, Vietnam) shows a large drop, and it cannot separate the effects of hospital, equipment, patients and labelling.
 - Patient IDs are available for pneumonia images but not reliably identifiable for Normal images; patient-level separation cannot be fully verified for the Normal class. In the current split, 52 Normal `IM` numbers occur in more than one split (150 images, 37 of them among the 316 Normal test images). These may or may not be the same children.
 - AUROC values in the latest experiment are near ceiling, so small numerical differences require caution. DeLong p-values were Holm–Bonferroni-adjusted across the five ρ comparisons, but the bootstrap confidence intervals are unadjusted and all comparisons reuse one test set.
 - Grad-CAM and lung-energy fractions are explanatory proxies. Zero heatmaps are a known limitation, and inpainting counterfactuals do not establish causality.
 - The lung-dependence analyses use automatic lung masks from a segmenter trained on adult radiographs (visible defects on consolidated lungs), one frozen checkpoint for the interventions, and three seeds for the retraining variants.
-- The label is recoverable from file size alone (AUROC 0.980), and the frozen model is sensitive to image framing (padding to a square keeps AUROC but raises its false-negative rate at threshold 0.5 from 1.4% to 29.7%), so performance on images exported differently is unknown.
+- The label is recoverable from file size alone (AUROC 0.980), and the frozen model is sensitive to image framing (padding to a square keeps AUROC but raises its false-negative rate at threshold 0.5 from 1.4% to 29.7%), so images exported differently may be misread.
 - This is a research prototype, not a medical device or clinical decision-support tool.
 
 ## Ethics and citation

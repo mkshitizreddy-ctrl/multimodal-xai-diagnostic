@@ -25,6 +25,9 @@ acquisition-only baselines and lung-aware retraining over three seeds showed tha
 carried redundantly: the label is recoverable from file size alone (AUROC 0.980), and test AUROC of about
 0.997 was reproduced from the dilated lung region alone and from a fixed central box alone, while the region
 outside the lungs alone gave 0.96. These results do not show that the model reads lung pathology.
+On an outside paediatric data set from Vietnam (VinDr-PCXR, 1,077 images) mean AUROC fell to 0.652 for
+full-image and 0.651 for thorax-only models (difference $-0.001$, 95\% CI: $-0.025$ to $0.023$), so restricting
+training to the lungs did not improve transfer.
 Earlier experiments on a 624-image test split (vision AUROC 0.9604, 95\% CI: 0.9412--0.9757) are also
 reported, all with bootstrap confidence intervals. Extending the CBAM comparison from three to five seeds
 showed that its apparent benefit on ranking and on Grad-CAM lung localization was not distinguishable from
@@ -227,9 +230,10 @@ Deleted & All ($n=897$) & Pneumonia ($n=847$) & Normal ($n=50$) \\
 \input{research_paper_lung_dependence}
 
 \section{Limitations}
-The data set is pediatric and from a single public source; performance may
-not generalize across hospitals, imaging devices, age groups, or disease
-prevalences. The fusion metadata are synthetic and deliberately
+The training data are pediatric and from a single public source, and performance
+dropped sharply on the one outside data set tested
+(Section~\ref{sec:external}). That test cannot separate the effects of hospital,
+equipment, case mix and labelling practice, and other populations remain untested. The fusion metadata are synthetic and deliberately
 label-correlated, so they must not be interpreted as real clinical evidence.
 Grad-CAM and the lung-energy fraction are explanatory proxies rather than
 ground-truth lesion localization measures. The CBAM and attention-consistency
@@ -264,7 +268,7 @@ frozen-checkpoint analyses changed widths by at most about 5\%); the
 intervention and cue analyses use one frozen checkpoint; the lung-aware variants
 use three seeds, so the reported standard deviations are rough guides; gray-fill
 interventions are out of distribution for the model; no multiplicity adjustment
-was applied; and everything is on one paediatric data set.
+was applied; and, apart from the outside test, everything is on one paediatric data set.
 
 \section{Conclusion}
 DenseNet-121 provides strong held-out ranking performance for this research
@@ -286,14 +290,15 @@ were frequently empty (zero Grad-CAM maps), and a Grad-CAM patch-deletion advant
 deletion disappeared at the largest deletion fraction. Interventions, acquisition-only baselines and
 lung-aware retraining showed that the near-ceiling AUROC is carried redundantly by the lung region, a fixed
 central box, the region outside the lungs, and cues recoverable from file size, so it says little about which
-evidence the model uses. Future work should validate on external,
-patient-linked data, compare explanations with expert annotations, and
+evidence the model uses. On an outside paediatric data set AUROC fell to about
+0.65 whether the models had been trained on full images or on the lungs only. Future work should identify what
+causes this drop, test whether a small number of local labels recovers performance, use patient-linked data, compare explanations with expert annotations, and
 extend the remaining three-seed comparisons and the label-smoothing value
 sweep to five seeds for full statistical consistency with the results
 reported here.
 
 \section*{Code Availability}
-The complete source code, experiment configurations, per-run results and the 147-test suite for this
+The complete source code, experiment configurations, per-run results and the automated test suite for this
 report are available at \url{https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic}. The trained vision checkpoint is served by the live
 Streamlit demo linked from the repository README.
 
