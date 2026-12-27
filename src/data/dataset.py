@@ -1,5 +1,5 @@
 """
-PyTorch Dataset for the NIH Chest X-ray14 multimodal pipeline.
+PyTorch Dataset for the chest X-ray (and synthetic tabular feature) pipeline.
 
 Each sample returns:
     image:   FloatTensor [3, H, W]   (grayscale X-ray replicated to 3 channels)

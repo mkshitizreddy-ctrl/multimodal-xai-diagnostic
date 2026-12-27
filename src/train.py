@@ -1,5 +1,5 @@
 """
-Train the DenseNet-121 vision-only baseline on NIH Chest X-ray14.
+Train the DenseNet-121 vision-only model.
 
 Usage:
     python src/train.py --data-config configs/data.yaml --train-config configs/vision_baseline.yaml

@@ -21,7 +21,7 @@ report, or interview discussion of this project's results.
 
 (An earlier version of this project used the NIH Chest X-ray14 dataset,
 which does include some real patient metadata — age, gender, view position
-— but not vitals like temperature/SpO2. See `configs/data_nih_legacy.yaml`.)
+— but not vitals like temperature/SpO2. Its config is in the Git history, tag `v3.0`.)
 
 ## Not for clinical use
 

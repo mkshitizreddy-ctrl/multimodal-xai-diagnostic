@@ -123,8 +123,7 @@ class OcclusionCounterfactualExplainer:
 
 def make_side_by_side_figure(result: CounterfactualResult) -> np.ndarray:
     """Stitches original | mask | counterfactual into one image with a
-    probability caption strip — the exact figure the dashboard (Part 7)
-    and README will display."""
+    probability caption strip, as saved by the example-generation scripts."""
     h, w = result.original_image.shape[:2]
     mask_rgb = cv2.cvtColor(result.mask, cv2.COLOR_GRAY2RGB)
 

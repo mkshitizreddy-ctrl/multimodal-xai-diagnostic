@@ -17,9 +17,7 @@ import dashboard.app as dashboard_app
 
 
 def test_preprocess_image_shape_and_normalization():
-    fake_image = Image.fromarray(
-        (np.random.rand(300, 400, 3) * 255).astype(np.uint8)
-    )
+    fake_image = Image.fromarray((np.random.rand(300, 400, 3) * 255).astype(np.uint8))
     tensor = dashboard_app.preprocess_image(fake_image)
 
     assert tensor.shape == (3, dashboard_app.IMAGE_SIZE, dashboard_app.IMAGE_SIZE)
@@ -149,6 +147,8 @@ def test_verdict_text_multiclass_is_plain_probability():
 def test_format_probability_never_shows_small_nonzero_as_zero():
     assert dashboard_app.format_probability(0.0004) == "<0.1%"
     assert dashboard_app.format_probability(0.0) == "0.0%"
+    assert dashboard_app.format_probability(0.99996) == ">99.9%"
+    assert dashboard_app.format_probability(1.0) == "100.0%"
     assert dashboard_app.format_probability(0.015) == "1.5%"
     assert "<0.1%" in dashboard_app.verdict_text(["Pneumonia"], 0.0004)
 
@@ -159,6 +159,23 @@ def test_choosing_a_sample_runs_the_whole_page():
     assert all((dashboard_app.SAMPLES_DIR / name).is_file() for name in dashboard_app.SAMPLES.values())
     app = AppTest.from_file("dashboard/app.py", default_timeout=120).run()
     assert not app.exception
-    app.selectbox[0].select("Pneumonia, bacterial").run()
+    file_name = dashboard_app.SAMPLES["Pneumonia, bacterial"]
+    app.button(key=f"sample_{file_name}").click().run()
     assert not app.exception
-    assert any("Predicted probabilities" in block.value for block in app.markdown)
+    assert any("Model predicts" in block.value for block in app.markdown)
+    assert dashboard_app.FINDINGS_FIGURE.is_file()
+
+
+def test_score_card_names_the_prediction_and_the_side_of_the_cut_off():
+    low = dashboard_app.score_card_html("Pneumonia", 0.02)
+    high = dashboard_app.score_card_html("Pneumonia", 0.5)
+    assert "Model predicts Normal" in low and "below the 50%" in low
+    assert "Model predicts Pneumonia" in high and "at or above the 50%" in high
+
+
+def test_outline_region_leaves_the_input_unchanged():
+    image = np.zeros((20, 20, 3), dtype=np.uint8)
+    mask = np.zeros((20, 20), dtype=np.uint8)
+    mask[5:12, 5:12] = 255
+    drawn = dashboard_app.outline_region(image, mask)
+    assert image.sum() == 0 and drawn[5, 5].sum() > 0 and drawn[8, 8].sum() == 0

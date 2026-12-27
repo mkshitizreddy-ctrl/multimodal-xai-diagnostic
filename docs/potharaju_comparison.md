@@ -58,6 +58,11 @@ Two honest numbers, from the same model, on two different evaluation protocols:
 
 This confirms the assignment's premise: the split, not the architecture, explains almost all of the gap between this project's numbers and Potharaju et al.'s reported result. Their one clearly-specified architectural idea (SE), tested properly on this project's honest split with full statistical rigor, gives a modest, unconfirmed improvement — a real contribution to this project's attention-mechanism comparison, but not the source of their headline number. The internal inconsistencies in their own results table (specifically on the cited number), combined with the demonstrated leakage risk in their described split, mean their 98.6% should not be read as a measure of real-world generalization without their actual code and a proper patient-level evaluation.
 
+**Update (December 2026):** the last paragraph above is too strong. The later patient-disjoint, deduplicated
+split also keeps pneumonia patients apart, yet the same model reaches 0.9978 AUROC on it. Patient overlap
+therefore does not explain the gap on its own. The dataset's original 624-image test folder, where the model
+scores 0.9604, seems to differ from the rest of the images in some other way, which has not been identified.
+
 ## Reproducing this
 
 ```bash

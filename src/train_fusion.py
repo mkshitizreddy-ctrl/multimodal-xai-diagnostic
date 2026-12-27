@@ -1,5 +1,5 @@
 """
-Train the multimodal fusion model (vision + tabular) on NIH Chest X-ray14.
+Train the multimodal fusion model (vision + synthetic tabular features).
 
 Structurally mirrors src/train.py, adapted to pass both image and tabular
 tensors through the model. Kept as a separate script (rather than branching

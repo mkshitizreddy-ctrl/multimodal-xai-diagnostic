@@ -1,6 +1,6 @@
 """
 Generate example occlusion-based counterfactual figures from the test set,
-saved to docs/counterfactual_examples/ for use in the README.
+saved to docs/counterfactual_examples/.
 
 Usage:
     python src/explain/generate_counterfactual_examples.py \

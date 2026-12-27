@@ -137,18 +137,16 @@ belongs to.
   for interactive/in-range elements, clinical red (`#E4483C`) reserved
   *only* for an actual positive prediction — not used decoratively anywhere
   else, so its appearance always means something.
-- **Type:** IBM Plex Mono for anything technical (probabilities, the study
-  header bar, image captions), Inter for prose/explanations. The split is
-  functional, not decorative — mono marks measured data, sans marks text
-  written to be read.
-- **Study header:** a technical readout bar (model name, CBAM on/off,
-  checkpoint status and SHA-256 verification, class count) in place of a generic app title, styled
-  like a PACS viewer's study metadata strip.
-- **Viewport framing:** every image the app shows (uploaded X-ray, Grad-CAM
-  overlay, counterfactual comparison) renders through `render_viewport()`,
-  which wraps it in a corner-bracket frame — like a viewfinder or DICOM
-  viewport — instead of a plain `st.image()`. This is the one deliberately
-  "designed" element; everything else stays quiet around it.
+- **Type:** Inter for everything a visitor reads; IBM Plex Mono only for the model details strip.
+- **Order:** choose a sample or upload an X-ray, see the score on a fixed 0 to 100% bar with the 50%
+  cut-off marked, then see why (heatmap, outlined region, region painted over with the new score), then
+  what the study found about trusting the score.
+- **Findings chart:** `docs/assets/evidence_dark.svg`, drawn by `scripts/make_figures.py` from the
+  committed result files, so the demo and the README cannot drift from the results.
+- **Model details strip:** model name, CBAM on/off, and checkpoint status with SHA-256 verification, at
+  the foot of the page.
+- **Viewport framing:** every X-ray shown in the result goes through `render_viewport()`, which wraps it
+  in a corner-bracket frame.
 
 ## Training
 
@@ -200,14 +198,13 @@ the numbers. The pieces are covered by tests in `test_vision_model.py`,
 
 ## Dataset history
 
-This project originally targeted the full **NIH Chest X-ray14** dataset (14-class multi-label, ~45GB, real patient age/gender/view-position metadata). It was switched to the smaller **Chest X-ray Pneumonia** dataset (binary, ~2GB) to fit local disk/compute constraints, with synthetic clinical vitals added to preserve the multimodal fusion architecture. The original NIH config is kept at `configs/data_nih_legacy.yaml` and `data/scripts/download_nih.py` / `preprocess.py` for reference — the codebase's generic design (dataset, model, and training code are all parameterized by the class list and tabular feature list) meant switching datasets required no changes to `src/data/dataset.py`, `src/models/`, `src/explain/`, or the training loops themselves — only `configs/data.yaml` and a new data-preparation script.
+This project originally targeted the full **NIH Chest X-ray14** dataset (14-class multi-label, ~45GB, real patient age/gender/view-position metadata). It was switched to the smaller **Chest X-ray Pneumonia** dataset (binary, ~2GB) to fit local disk/compute constraints, with synthetic clinical vitals added to preserve the multimodal fusion architecture. The NIH config and scripts were removed in December 2026 and remain in the Git history (tag `v3.0`). The codebase's generic design (dataset, model, and training code are all parameterized by the class list and tabular feature list) meant switching datasets required no changes to `src/data/dataset.py`, `src/models/`, `src/explain/`, or the training loops themselves — only `configs/data.yaml` and a new data-preparation script.
 
 ## Config files
 
 | File | Purpose |
 |---|---|
 | `configs/data.yaml` | Current dataset config (Chest X-ray Pneumonia): paths, class list, tabular feature list |
-| `configs/data_nih_legacy.yaml` | Original NIH Chest X-ray14 config, kept for reference |
 | `configs/vision_baseline.yaml` | Vision-only training hyperparameters |
 | `configs/fusion.yaml` | Fusion model training hyperparameters |
 | `configs/*_patient_disjoint_dedup_rho_v1_<rho>.yaml` | Latest experiment: per-rho vision and fusion configs with their own split CSVs, checkpoint, and log directories |

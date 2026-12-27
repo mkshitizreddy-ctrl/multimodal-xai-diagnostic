@@ -4,6 +4,8 @@
 
 | Document | What it covers |
 |---|---|
+| [Detailed results](detailed_results.md) | The numbers, intervals and caveats behind the README |
+| [Setup and reproduction](reproduce.md) | Training, evaluation and split-building commands |
 | [Lung-dependence results](lung_aware_notes.md) | Full image vs lungs only vs fixed box, 3 seeds each |
 | [Latest experiment report](patient_disjoint_dedup_rho_experiment_report_v1.md) | Patient-disjoint, deduplicated split and Grad-CAM checks |
 | [Model card](model_card.md) | The model served by the live demo |

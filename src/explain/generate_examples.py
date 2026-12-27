@@ -1,6 +1,6 @@
 """
 Generate a handful of example Grad-CAM overlays from the test set, saved to
-docs/gradcam_examples/ for use in the README.
+docs/gradcam_examples/.
 
 Usage:
     python src/explain/generate_examples.py \
@@ -88,7 +88,6 @@ def main():
         print(f"Saved {filename}")
 
     print(f"\n{num_examples} example Grad-CAM overlays saved to {output_dir}/")
-    print("Pick a few of these to embed directly in the README's Explainability section.")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,10 @@ Tags: `v1.0` and `v2.0` are earlier snapshots (August 2026). `v3.0` marks the st
 October 2026 patient-disjoint audit. The `v0.x` headings below are internal phase labels, not tags.
 
 ## [Unreleased]
+- Demo redesign: samples as pictures, the score on a fixed 0 to 100% bar with the cut-off marked, a three-step explanation (heatmap, outlined region, region painted over), and the study's findings chart. Scores near the ends show as "<0.1%" and ">99.9%", never as exactly 0 or 100
+- README rewritten around the main finding, with a chart drawn from the committed results (`scripts/make_figures.py`, light and dark versions) and a new demo picture. Details moved to `docs/detailed_results.md` and `docs/reproduce.md`; no result value changed
+- Docs fixes: rotation-and-zoom ablation table filled in from its existing result file (no improvement can be claimed); the published-protocol comparison no longer says that patient overlap explains the whole gap; script descriptions no longer mention the unused NIH dataset
+- Removed files nobody used: the NIH plan (config and two scripts), two unlinked example galleries, three one-off Grad-CAM inspection scripts, an October session audit and the outdated demo screenshot. All remain in the Git history (tag `v3.0`)
 - Demo: the heatmap now fills its frame (Streamlit's default image rule kept it at 224 px)
 - Demo: four sample X-rays from the test split (CC BY 4.0) can be chosen instead of uploading a file, with a headless test of the page
 - Docs: README states next to the headline result that patient separation is verified for Pneumonia images only, gives the audit counts for shared Normal numbers, and records that the splits were regenerated from a fresh download

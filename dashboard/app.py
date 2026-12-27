@@ -1,8 +1,8 @@
 """
-Interactive clinician-facing dashboard.
+Interactive research demo (not a clinical tool).
 
-Upload a chest X-ray -> see disease probabilities, a Grad-CAM heatmap for
-the top prediction, and an occlusion-based counterfactual comparison.
+Choose a sample or upload a chest X-ray -> see the model score, a Grad-CAM
+heatmap, and what happens to the score when that region is hidden.
 
 Run locally:
     streamlit run dashboard/app.py
@@ -23,19 +23,19 @@ import os
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 import torch
 import yaml
-from PIL import Image
+from PIL import Image, ImageOps
 from torchvision import transforms
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.explain.counterfactual import (
     OcclusionCounterfactualExplainer,
-    make_side_by_side_figure,
 )
 from src.explain.gradcam import ChestXrayExplainer
 from src.models.vision_encoder import ChestXrayVisionModel
@@ -67,12 +67,24 @@ def _inject_theme_css():
         <style>
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
 
-        html, body, [class*="css"], .stMarkdown, p, span, label {{
+        html, body, [class*="css"], .stMarkdown, .stMarkdown div, p, span, label {{
             font-family: 'Inter', sans-serif;
         }}
 
         .stApp {{
             background-color: {PALETTE["bg"]};
+        }}
+
+        /* Phones: samples two by two instead of four full-width pictures. */
+        @media (max-width: 640px) {{
+            .st-key-samples div[data-testid="stColumn"]:not(:last-child) {{
+                min-width: calc(50% - 1rem) !important;
+                flex: 1 1 calc(50% - 1rem) !important;
+            }}
+        }}
+
+        .block-container {{
+            padding-top: 3rem !important;
         }}
 
         /* Technical readout bar - model/checkpoint metadata, styled like
@@ -83,14 +95,13 @@ def _inject_theme_css():
             color: {PALETTE["muted"]};
             background: {PALETTE["panel"]};
             border: 1px solid {PALETTE["hairline"]};
-            border-bottom: 2px solid {PALETTE["accent"]};
             padding: 10px 18px;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px 24px;
             letter-spacing: 0.03em;
-            margin-bottom: 1.6rem;
+            margin-top: 2.4rem;
         }}
 
         .study-header .field .k {{
@@ -144,29 +155,81 @@ def _inject_theme_css():
         .viewport .corner.br {{ bottom: 5px; right: 5px; border-bottom-width: 2px; border-right-width: 2px; }}
 
         .viewport-caption {{
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.7rem;
-            color: {PALETTE["muted"]};
-            text-transform: uppercase;
-            letter-spacing: 0.09em;
-            margin-top: 8px;
+            font-size: 0.9rem;
+            color: {PALETTE["text"]};
+            margin: 8px 0 14px;
         }}
 
         .viewport-caption .metric {{
             color: {PALETTE["accent"]};
         }}
 
-        /* Section labels, mono like the study header, to keep technical
-        readouts visually distinct from explanatory prose. */
+        /* Section headings */
         .section-label {{
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.72rem;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: {PALETTE["text"]};
+            margin: 26px 0 10px;
+        }}
+
+        /* Score card: the model output as one number on a fixed 0-100% scale. */
+        .score {{
+            background: {PALETTE["panel"]};
+            border: 1px solid {PALETTE["hairline"]};
+            padding: 24px 28px 20px;
+        }}
+
+        .score .verdict {{
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: {PALETTE["text"]};
+        }}
+
+        .score .number {{
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: {PALETTE["text"]};
+        }}
+
+        .score .what {{
             color: {PALETTE["muted"]};
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            border-bottom: 1px solid {PALETTE["hairline"]};
-            padding-bottom: 6px;
-            margin-bottom: 12px;
+            font-size: 0.92rem;
+        }}
+
+        .meter {{
+            position: relative;
+            height: 12px;
+            background: {PALETTE["hairline"]};
+            border-radius: 4px;
+            margin: 20px 0 6px;
+        }}
+
+        .meter .fill {{
+            height: 100%;
+            min-width: 3px;
+            border-radius: 4px;
+        }}
+
+        .meter .cut {{
+            position: absolute;
+            left: 50%;
+            top: -5px;
+            height: 22px;
+            border-left: 2px solid {PALETTE["text"]};
+        }}
+
+        .meter-scale {{
+            display: flex;
+            justify-content: space-between;
+            color: {PALETTE["muted"]};
+            font-size: 0.78rem;
+        }}
+
+        .plain {{
+            color: {PALETTE["muted"]};
+            font-size: 0.92rem;
+            margin-top: 6px;
         }}
 
         div[data-testid="stFileUploader"] section {{
@@ -284,11 +347,21 @@ SAMPLES = {
     "Pneumonia, viral": "test_1_person1608_virus_2786.jpeg",
 }
 
+REPO_URL = "https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic"
+FINDINGS_FIGURE = Path(__file__).resolve().parents[1] / "docs" / "assets" / "evidence_dark.svg"
+
+
+def sample_label(name: str) -> str:
+    """Dataset label of a sample; the file name records it as test_0_ (Normal) or test_1_ (Pneumonia)."""
+    return "Pneumonia" if SAMPLES[name].startswith("test_1_") else "Normal"
+
 
 def format_probability(p: float) -> str:
-    """Percent string that never shows a small non-zero probability as exactly 0.0%."""
+    """Percent string that never shows an uncertain score as exactly 0.0% or 100.0%."""
     if 0.0 < p < 0.001:
         return "<0.1%"
+    if 0.999 < p < 1.0:
+        return ">99.9%"
     return f"{p:.1%}"
 
 
@@ -300,6 +373,63 @@ def verdict_text(classes: list[str], top_prob: float, threshold: float = DECISIO
     if top_prob >= threshold:
         return f"{format_probability(top_prob)}, at or above {threshold:g}: model predicts {classes[0]}"
     return f"{format_probability(top_prob)}, below {threshold:g}: model predicts Normal"
+
+
+def score_card_html(class_name: str, prob: float, threshold: float = DECISION_THRESHOLD) -> str:
+    """The single-output result: verdict, score, and a bar on a fixed 0-100% scale."""
+    positive = prob >= threshold
+    color = PALETTE["finding"] if positive else PALETTE["accent"]
+    verdict = f"Model predicts {class_name}" if positive else "Model predicts Normal"
+    side = "at or above" if positive else "below"
+    return f"""
+        <div class="score">
+            <div class="verdict">{verdict}</div>
+            <div class="number">{format_probability(prob)}</div>
+            <div class="what">{class_name} score, {side} the {threshold:.0%} cut-off</div>
+            <div class="meter"><div class="fill" style="width:{prob:.2%};background:{color}"></div>
+            <span class="cut" style="left:{threshold:.0%}"></span></div>
+            <div class="meter-scale"><span>0%</span><span>{threshold:.0%}</span><span>100%</span></div>
+        </div>
+        """
+
+
+def outline_region(image: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """The X-ray with the hidden region's border drawn on it (the image itself is not changed)."""
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    amber = tuple(int(PALETTE["accent"][i : i + 2], 16) for i in (1, 3, 5))
+    return cv2.drawContours(image.copy(), contours, -1, amber, 1)
+
+
+@st.cache_data
+def sample_thumbnail(file_name: str) -> Image.Image:
+    """Centre square of a sample X-ray, so that all four previews have the same shape."""
+    return ImageOps.fit(Image.open(SAMPLES_DIR / file_name).convert("L"), (360, 360))
+
+
+def render_findings():
+    """What the study found about this score, from the figure built by scripts/make_figures.py."""
+    st.markdown('<div class="section-label">Can you trust the score?</div>', unsafe_allow_html=True)
+    text_col, figure_col = st.columns([2, 3], gap="large")
+    with text_col:
+        st.markdown(
+            "On this dataset, almost any part of the picture gives nearly the same result. A model that "
+            "never sees outside the lungs scores as well as one that sees everything, and **the file size "
+            "alone** scores 0.980.\n\n"
+            "So a high score does not show that the model reads pneumonia in the lungs. It may be using "
+            "how the images were taken and saved.\n\n"
+            f"[Read the study]({REPO_URL})"
+        )
+    with figure_col:
+        render_svg(FINDINGS_FIGURE)
+
+
+def render_svg(path: Path):
+    data = base64.b64encode(path.read_bytes()).decode("ascii")
+    st.markdown(
+        f'<img src="data:image/svg+xml;base64,{data}" style="width:100%" '
+        'alt="Dot chart of test AUROC by what the model was shown">',
+        unsafe_allow_html=True,
+    )
 
 
 def is_empty_heatmap(heatmap) -> bool:
@@ -425,11 +555,8 @@ def render_probability_chart(
     return fig
 
 
-def main():
-    _inject_theme_css()
-
-    model, classes, device, is_trained = load_vision_model()
-
+def render_model_details(model, classes: list[str], is_trained: bool):
+    """Technical strip at the foot of the page: which model and which weights are being served."""
     checkpoint_status = "trained checkpoint" if is_trained else "random weights (demo mode)"
     cbam_status = "on" if getattr(model, "use_cbam", False) else "off"
 
@@ -458,14 +585,20 @@ def main():
         unsafe_allow_html=True,
     )
 
+
+def main():
+    _inject_theme_css()
+
+    model, classes, device, is_trained = load_vision_model()
+
     st.markdown(
         '<h1 class="app-title">Explainable Chest X-ray Diagnosis</h1>',
         unsafe_allow_html=True,
     )
-    st.caption(
-        "Research/portfolio prototype — not validated for clinical use. "
-        "Vision-only model from the patient-disjoint, deduplicated experiment (no tabular input). "
-        "See the README for dataset, architecture, and limitations."
+    st.markdown(
+        '<div class="plain">See what a pneumonia classifier says about a child\'s chest X-ray, and why its '
+        "score deserves suspicion. Research demo only: not for medical decisions.</div>",
+        unsafe_allow_html=True,
     )
 
     if not is_trained:
@@ -478,114 +611,100 @@ def main():
             "see `docs/deployment.md` to configure a hosted checkpoint."
         )
 
-    uploaded_file = st.file_uploader(
-        "Upload a chest X-ray",
-        type=["png", "jpg", "jpeg"],
-    )
-
-    sample_name = st.selectbox(
-        "Or try a sample X-ray from the held-out test set",
-        list(SAMPLES),
-        index=None,
-        placeholder="Choose a sample",
-        disabled=uploaded_file is not None,
-    )
+    st.markdown('<div class="section-label">Choose an X-ray</div>', unsafe_allow_html=True)
+    with st.container(key="samples"):
+        *sample_columns, upload_column = st.columns([1] * len(SAMPLES) + [1.7], gap="medium")
+    for column, (name, file_name) in zip(sample_columns, SAMPLES.items()):
+        with column:
+            st.image(sample_thumbnail(file_name), width="stretch")
+            if st.button(name, key=f"sample_{file_name}", width="stretch"):
+                st.session_state["sample"] = name
+    with upload_column:
+        uploaded_file = st.file_uploader(
+            "Or upload your own. It replaces the sample until you remove it.",
+            type=["png", "jpg", "jpeg"],
+        )
+    sample_name = st.session_state.get("sample")
 
     if uploaded_file is None and sample_name is None:
-        st.info("Upload a PNG/JPG chest X-ray or choose a sample to get started.")
+        render_findings()
+        render_model_details(model, classes, is_trained)
         return
 
     pil_image = Image.open(uploaded_file or SAMPLES_DIR / SAMPLES[sample_name])
     image_tensor = preprocess_image(pil_image)
 
-    col1, col2 = st.columns([1, 2])
-    with col1:
-        render_viewport(
-            pil_image.convert("RGB"),
-            "uploaded study" if uploaded_file else "sample study",
-            metric=f"{pil_image.size[0]}×{pil_image.size[1]}",
-        )
-
     with torch.no_grad():
         logits = model(image_tensor.unsqueeze(0).to(device))
         probs = torch.sigmoid(logits)[0].cpu().numpy()
-
-    with col2:
-        st.markdown(
-            '<div class="section-label">Predicted probabilities</div>',
-            unsafe_allow_html=True,
-        )
-        st.plotly_chart(
-            render_probability_chart(classes, probs),
-            width="stretch",
-        )
-
     top_class_idx = int(np.argmax(probs))
     top_class_name = classes[top_class_idx]
     top_prob = float(probs[top_class_idx])
+    below_threshold = len(classes) == 1 and top_prob < DECISION_THRESHOLD
 
-    st.divider()
-    st.markdown(
-        f'<div class="section-label">Explanation for the {top_class_name} output: '
-        f'<span style="color:{PALETTE["accent"]}">{verdict_text(classes, top_prob)}</span></div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="section-label">Result</div>', unsafe_allow_html=True)
+    col1, col2 = st.columns([2, 3], gap="large")
+    with col1:
+        render_viewport(
+            pil_image.convert("RGB"),
+            "Your X-ray" if uploaded_file else f"Sample X-ray. True label: {sample_label(sample_name)}",
+        )
+    with col2:
+        if len(classes) == 1:
+            st.markdown(score_card_html(top_class_name, top_prob), unsafe_allow_html=True)
+        else:
+            st.plotly_chart(render_probability_chart(classes, probs), width="stretch")
+        st.markdown(
+            '<div class="plain">This is a model score, not the chance that a child has pneumonia.</div>',
+            unsafe_allow_html=True,
+        )
 
-    explain_col1, explain_col2 = st.columns(2)
+    st.markdown('<div class="section-label">Why did the model say that?</div>', unsafe_allow_html=True)
 
     gradcam_explainer = ChestXrayExplainer(model, device=device)
-    overlay, _heatmap = gradcam_explainer.explain(
-        image_tensor,
-        top_class_idx,
-    )
+    overlay, heatmap = gradcam_explainer.explain(image_tensor, top_class_idx)
 
-    if is_empty_heatmap(_heatmap):
-        with explain_col1:
-            st.info(
-                "Grad-CAM found no positive evidence for this class on this image, so there "
-                "is no heatmap to show. This happens when nothing in the image supports a Pneumonia "
-                "prediction: on the test set, every blank map had a pneumonia probability of 0.13 or "
-                "lower. It does not mean the model ignores the image."
-            )
-        with explain_col2:
-            st.info("No counterfactual was run: with an empty heatmap there is no region to mask.")
+    if is_empty_heatmap(heatmap):
+        st.info(
+            f"There is no heatmap for this X-ray, because no region raised the {top_class_name} score. "
+            "This is common for X-rays that the model scores as clearly Normal: in the test set, every "
+            "blank map had a score of 13.4% or lower. It does not mean that the model ignored the image."
+        )
+        render_findings()
+        render_model_details(model, classes, is_trained)
         return
 
-    below_threshold = len(classes) == 1 and top_prob < DECISION_THRESHOLD
-    with explain_col1:
+    result = OcclusionCounterfactualExplainer(model, gradcam_explainer, device=device).generate(
+        image_tensor, top_class_idx, top_class_name
+    )
+    before = format_probability(result.original_probability)
+    after = format_probability(result.counterfactual_probability)
+
+    heat_col, region_col, hidden_col = st.columns(3)
+    with heat_col:
+        render_viewport(overlay, f"1. Red areas raised the {top_class_name} score most")
+    with region_col:
         render_viewport(
-            overlay,
-            "grad-cam — regions that raised the Pneumonia score (score is below the threshold)"
-            if below_threshold
-            else "grad-cam — regions driving this prediction",
-            max_width=560,
+            outline_region(result.original_image, result.mask), "2. The strongest area is outlined"
+        )
+    with hidden_col:
+        render_viewport(
+            result.counterfactual_image, "3. That area painted over:", metric=f"{before} → {after}"
         )
 
-    cf_explainer = OcclusionCounterfactualExplainer(
-        model,
-        gradcam_explainer,
-        device=device,
-    )
-    result = cf_explainer.generate(
-        image_tensor,
-        top_class_idx,
-        top_class_name,
-    )
+    if below_threshold:
+        reading = "The score was already below the cut-off, so this only shows how sensitive it is."
+    elif result.flipped:
+        reading = "Hiding this area changed the prediction, so the model depends on it for this X-ray."
+    else:
+        reading = (
+            "Hiding this area did not change the prediction, so the model does not need it for this X-ray. "
+            "The heatmap alone would not have told you that."
+        )
+    st.markdown(f'<div class="plain">{reading}</div>', unsafe_allow_html=True)
 
-    with explain_col2:
-        figure = make_side_by_side_figure(result)
-        if below_threshold:
-            flip_msg = "already below 0.5; sensitivity check only"
-        else:
-            flip_msg = "flipped" if result.flipped else "no flip @ 0.5"
-        metric_text = (
-            f"{result.original_probability:.0%} → {result.counterfactual_probability:.0%} ({flip_msg})"
-        )
-        render_viewport(
-            figure,
-            "counterfactual — confidence after masking top region",
-            metric=metric_text,
-        )
+    render_findings()
+    render_model_details(model, classes, is_trained)
 
 
 if __name__ == "__main__":
