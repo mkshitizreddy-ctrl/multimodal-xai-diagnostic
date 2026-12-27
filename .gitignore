@@ -6,6 +6,8 @@ data/processed_*/
 *.png
 *.jpg
 !docs/**/*.png
+!docs/assets/*.jpg
+docs/dataset_audit/manifest.csv
 !dashboard/assets/**/*.png
 
 # Python
