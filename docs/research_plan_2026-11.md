@@ -38,9 +38,9 @@ segmenter trained on adult radiographs, and no clinical claims.
 | 3. Explanation link | Done | `docs/explanation_link_notes.md` |
 | Extra: acquisition baselines, cue perturbation, region probe | Done | `docs/nonanatomical_baseline_notes.md`, `docs/cue_perturbation_notes.md`, `docs/region_probe_notes.md` |
 | 4. Remedy: lung-aware training, 3 seeds | Done; reliance not reduced by random-background training, thorax-only matches baseline; outline control run | `docs/lung_aware_notes.md`, `docs/lung_aware_eval/`, `docs/outline_control/` |
-| Extra: resize control (pad, center_crop) | `pad` done, 3 seeds, matches stretch (0.9976 vs 0.9973); `center_crop` optional, not run | `src/explain/resize_mode_eval.py`, `resize_mode_summary.py`, `docs/resize_control/` |
+| Extra: resize control (pad, center_crop) | Done, 3 seeds each: `pad` 0.9976 and `center_crop` 0.9969 (run December 2026) against 0.9973 for stretch | `src/explain/resize_mode_eval.py`, `resize_mode_summary.py`, `docs/resize_control/` |
 | 5. Write-up | Results section drafted (paper Section 8); README and model card checked | `docs/research_paper_lung_dependence.tex` |
-| 6. Freeze and check | Pending (Nov 18) | |
+| 6. Freeze and check | Superseded: checked and published in December 2026, no separate release tag | `CHANGELOG.md` |
 
 ## Decision rule for step 4
 

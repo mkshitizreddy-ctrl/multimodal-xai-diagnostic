@@ -114,7 +114,7 @@ identical for all images, so it carries no per-image information. Best validatio
 - The thorax-only and fixed-box models differ by 0.001 on their own inputs, inside seed spread, so this
   experiment cannot say whether the thorax-only models use the outline at all.
 
-## Resize control: aspect-preserving padding (3 seeds)
+## Resize control: padding and centre crop (3 seeds each)
 
 Retrained with `data.resize_mode: pad` (whole image kept, padded to a square with mid-gray bands, no
 stretching), same split and hyperparameters, seeds 42, 123, 2024. Evaluated with
@@ -125,11 +125,18 @@ stretching), same split and hyperparameters, seeds 42, 123, 2024. Evaluated with
 |---|---|---|---|---|---|---|
 | stretch (baseline) | 0.9973 ± 0.0011 | 0.9979 | 0.9991 | 0.9921 | 0.9891 | 0.9980 |
 | pad | 0.9976 ± 0.0007 | 0.9983 | 0.9988 | 0.9918 | 0.9911 | 0.9976 |
+| centre crop | 0.9969 ± 0.0004 | 0.9981 | 0.9978 | 0.9886 | 0.9892 | 0.9963 |
 
-Per seed (42, 123, 2024): stretch 0.9978, 0.9961, 0.9982; pad 0.9980, 0.9967, 0.9979. The difference of
+Per seed (42, 123, 2024): stretch 0.9978, 0.9961, 0.9982; pad 0.9980, 0.9967, 0.9979; centre crop 0.9967,
+0.9967, 0.9974. For padding, the difference of
 0.0003 is well inside seed spread, and both modes stay at or above 0.989 in every bin. Removing the stretch
 distortion therefore does not change the result. The padding bands still encode the original aspect ratio,
-so this does not show that the models ignore it; `center_crop` (which removes the band) is not yet run.
+so padding alone does not show that the models ignore it.
+
+`center_crop` (run in December 2026) keeps only the central square: no stretching and no bands, at the price
+of losing the image sides. It reaches 0.9969, 0.0004 below stretch and inside seed spread, and at least 0.988
+in every bin. A visible trace of the aspect ratio is therefore not needed for this AUROC. How tightly the chest
+fills the square can still differ with the original framing, so acquisition cues are not ruled out.
 
 ## What it does not show
 
@@ -152,6 +159,5 @@ claim of clinical validity.
 ## Next checks
 
 1. Run the frozen-model audit and the cue-perturbation test on the lung-aware checkpoints (optional).
-2. Aspect-preserving resizing: `pad` is done (see "Resize control" above). `center_crop` (removes the
-   aspect band but discards the image sides) is optional and not yet run. Region-probe and outline-control
-   scripts assume stretched images and masks, so they do not apply to these models.
+2. Region-probe and outline-control scripts assume stretched images and masks, so they do not apply to the
+   padded or cropped models.

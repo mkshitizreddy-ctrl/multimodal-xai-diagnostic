@@ -7,6 +7,7 @@ Tags: `v1.0` and `v2.0` are earlier snapshots (August 2026). `v3.0` marks the st
 October 2026 patient-disjoint audit. The `v0.x` headings below are internal phase labels, not tags.
 
 ## [Unreleased]
+- Research: centre-crop resize control (3 seeds), left out in November. Test AUROC 0.9969 ± 0.0004 versus 0.9973 ± 0.0011 for stretch
 - Research: all 12 lung-dependence models retrained from scratch (`docs/rerun_2026_12/`). Main results reproduced to within 0.0002 and the seed-42 baseline byte for byte; thorax-only scores on inputs outside its training moved by up to 0.1, so those are now described as unstable
 - Demo redesign: samples as pictures, the score on a fixed 0 to 100% bar with the cut-off marked, a three-step explanation (heatmap, outlined region, region painted over), and the study's findings chart. Scores near the ends show as "<0.1%" and ">99.9%", never as exactly 0 or 100
 - README rewritten around the main finding, with a chart drawn from the committed results (`scripts/make_figures.py`, light and dark versions) and a new demo picture. Details moved to `docs/detailed_results.md` and `docs/reproduce.md`; no result value changed

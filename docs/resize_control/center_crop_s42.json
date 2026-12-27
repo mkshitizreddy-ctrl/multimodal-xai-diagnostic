@@ -1,0 +1,11 @@
+{
+  "checkpoint": "checkpoints/vision_resize_center_crop_s42/best_model.pth",
+  "checkpoint_sha256": "8a1d883120d53b68a05c2f3589f96bf3eb2a493f7dcf1032c643992dcf8ac8fe",
+  "resize_mode": "center_crop",
+  "n_images": 1165,
+  "auroc": 0.9967273486305557,
+  "auroc_ci95": [
+    0.9924566997209493,
+    0.9991396252775966
+  ]
+}
