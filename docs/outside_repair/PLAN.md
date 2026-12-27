@@ -57,11 +57,33 @@ score, and the Guangzhou models are only part of the problem.
 
 Also reported: every model on the official test split, and sensitivity at 90% specificity.
 
+## Part 3: does the repaired model look at the disease?
+
+Added on 27 December 2026, see the changes below. A higher score does not show that the model uses the diseased
+area. Part 3 compares heatmaps with the boxes that radiologists drew.
+
+- Images: pneumonia images of the hold-out with at least one box for a lung finding that can belong to pneumonia
+  (list in `src/outside/heatmaps.py`). The official test split is again a second check.
+- Heatmaps: Grad-CAM as in the rest of this project, and the smoothed input gradient as a second method.
+- **Agreement** per image: the chance that a pixel inside the boxes is hotter than one outside. 0.5 is chance,
+  whatever the size of the boxes. Also reported: how often the hottest pixel is inside a box, and empty maps.
+- **Main comparison:** Grad-CAM agreement of the Guangzhou start with 500 images minus the same models before
+  retraining, mean of 9 runs, 95% bootstrap interval over images. All other comparisons are extra.
+- **Simple guess:** the average box of the pool images, the same for every image. Heatmaps are called useful for
+  finding the disease only if their agreement is above this guess, with an interval above zero.
+- Each run is used and the spread over runs is reported, because heatmaps are known to change between runs
+  (arXiv 2612.32748).
+
+`src/outside/heatmaps.py` runs once, after the final test, and saves totals only.
+
 ## What this cannot show
 
 One outside dataset and one architecture. Part 1 tests only the listed image properties; differences in
-patients, disease severity and labelling cannot be separated here.
+patients, disease severity and labelling cannot be separated here. The training split boxes were drawn by one
+radiologist per image and can be large, so agreement with them is not proof of correct reasoning.
 
 ## Changes to this plan
 
-None.
+- 27 December 2026: part 3 added, before any VinDr-PCXR training image was used and before parts 1 and 2 were run.
+  Reason: published work already covers retraining with few local labels (arXiv 2609.05140), and the project is
+  about explanations. Parts 1 and 2 are unchanged.
