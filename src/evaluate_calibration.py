@@ -20,7 +20,7 @@ range, not at a single cutoff.
 Examples:
     python src/evaluate_calibration.py --checkpoint checkpoints/vision_baseline/best_model.pth
     python src/evaluate_calibration.py --checkpoint checkpoints/fusion/best_model.pth \\
-        --train-config configs/fusion.yaml --output-csv docs/calibration_fusion.csv
+        --train-config configs/fusion.yaml --output-csv docs/results/calibration/calibration_fusion.csv
 """
 
 import argparse

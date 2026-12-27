@@ -63,7 +63,7 @@ Temperature and SpO2 are synthetic, with deliberately controlled class-dependent
 
 ## Reproducibility
 
-Combined results: `docs/master_auroc_comparison_patient_disjoint_dedup_rho_v1.csv`
+Combined results: `docs/results/auroc_comparisons/master_auroc_comparison_patient_disjoint_dedup_rho_v1.csv`
 
 The individual paired-comparison CSVs, model checkpoints, evaluation predictions, and logs were retained. This report summarizes the observed experiment and does not claim clinical validation.
 
@@ -110,9 +110,9 @@ The following outputs preserve the measurements and diagnostic evidence:
 
 - `docs/gradcam_testset_diagnostic_patient_disjoint_dedup_rho_v1_vision/gradcam_testset_summary.md`
 - `docs/gradcam_testset_diagnostic_patient_disjoint_dedup_rho_v1_vision/gradcam_testset_measurements.csv`
-- `docs/gradcam_raw_zero_map_sample.csv`
-- `docs/lung_localization_testset_rho0.csv`
-- `docs/counterfactual_mask_comparison_measurements.csv`
+- `docs/results/explanations/gradcam_raw_zero_map_sample.csv`
+- `docs/results/localization/lung_localization_testset_rho0.csv`
+- `docs/results/explanations/counterfactual_mask_comparison_measurements.csv`
 - `docs/counterfactual_patient_disjoint_dedup_rho_v1_vision/`
 - `docs/counterfactual_patient_disjoint_dedup_rho_v1_vision_threshold_070/`
 - `docs/counterfactual_patient_disjoint_dedup_rho_v1_vision_no_dilation/`

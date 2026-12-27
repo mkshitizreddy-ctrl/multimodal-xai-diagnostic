@@ -1,0 +1,33 @@
+# Documentation index
+
+**Start here**
+
+| Document | What it covers |
+|---|---|
+| [Lung-dependence results](lung_aware_notes.md) | Full image vs lungs only vs fixed box, 3 seeds each |
+| [Latest experiment report](patient_disjoint_dedup_rho_experiment_report_v1.md) | Patient-disjoint, deduplicated split and Grad-CAM checks |
+| [Model card](model_card.md) | The model served by the live demo |
+| [Ethics statement](ethics_statement.md) | Data source, synthetic vitals, known risks |
+| [Architecture](architecture.md) | Model and pipeline design |
+
+**Experiment notes:** [file-property baselines](nonanatomical_baseline_notes.md) ·
+[cue perturbations](cue_perturbation_notes.md) · [region probe](region_probe_notes.md) ·
+[mask dilation](mask_dilation_notes.md) · [explanation link](explanation_link_notes.md) ·
+[augmentation](augmentation_ablation.md) · [published-protocol comparison](potharaju_comparison.md) ·
+[latency](benchmark_notes_2026-10-30.md)
+
+**Paper and planning:** [main paper](research_paper_main.tex) · [paper notes](paper_notes.md) ·
+[related work](related_work_notes.md) · [references](references.bib) ·
+[November research plan](research_plan_2026-11.md)
+
+**Result files**
+
+| Folder | Contents |
+|---|---|
+| `results/vision_metrics/`, `results/fusion_metrics/` | Test metrics per run |
+| `results/localization/` | Grad-CAM lung-overlap measurements per run |
+| `results/calibration/` | Calibration tables and reliability diagrams |
+| `results/auroc_comparisons/` | Paired AUROC tests |
+| `results/explanations/` | Zero-map and counterfactual samples |
+| `results/figures/` | Figures made by the notebooks |
+| Other folders | One per experiment; the notes above link to them |

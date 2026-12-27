@@ -23,7 +23,7 @@ segmenter trained on adult radiographs, and no clinical claims.
 |---|---|---|---|
 | 1. Frozen-model audit | Nov 1-3 | `src/explain/shortcut_audit.py` results: AUROC under lung-only, background-only, displaced-mask controls, border blanking; mask QC image | none |
 | 2. Mask QC and interpretation | Nov 3-5 | Decision on whether the masks are trustworthy; written reading of step 1 | step 1 |
-| 3. Explanation link | Nov 5-7 | Per-image lung-energy fraction (`docs/lung_localization_testset_rho0.csv`) versus audit scores (Spearman, with CIs) | step 1 |
+| 3. Explanation link | Nov 5-7 | Per-image lung-energy fraction (`docs/results/localization/lung_localization_testset_rho0.csv`) versus audit scores (Spearman, with CIs) | step 1 |
 | 4. Remedy (conditional) | Nov 7-12 | Lung-aware training variants, 3 seeds each, same split; only if step 1 shows reliance. Otherwise robustness checks (blur, contrast) and calibration | steps 1-3 |
 | 5. Write-up | Nov 12-17 | Paper/report section, figures, README and model card updates | steps 1-4 |
 | 6. Freeze and check | Nov 18 | Final CI, README claims checked against results, release tag | step 5 |

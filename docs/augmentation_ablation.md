@@ -25,7 +25,7 @@ sets must remain unaugmented.
 ```powershell
 conda activate ai_env
 python src/train.py --data-config configs/data.yaml --train-config configs/vision_rotation_zoom.yaml
-python src/evaluate_full_metrics.py --checkpoint checkpoints/vision_rotation_zoom/best_model.pth --train-config configs/vision_rotation_zoom.yaml --n-bootstrap 2000 --output-csv docs/vision_rotation_zoom_metrics.csv
+python src/evaluate_full_metrics.py --checkpoint checkpoints/vision_rotation_zoom/best_model.pth --train-config configs/vision_rotation_zoom.yaml --n-bootstrap 2000 --output-csv docs/results/vision_metrics/vision_rotation_zoom_metrics.csv
 ```
 
 ## Report table

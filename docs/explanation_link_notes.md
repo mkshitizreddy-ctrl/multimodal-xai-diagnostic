@@ -2,7 +2,7 @@
 
 Run 2026-11-02 on the frozen vision checkpoint, patient-disjoint deduplicated test split (1,165 images,
 849 Pneumonia). Inputs: `docs/shortcut_audit_patient_disjoint_dedup_rho_v1_vision/` and
-`docs/lung_localization_testset_rho0.csv`. Code: `src/explain/explanation_link.py`. Tables:
+`docs/results/localization/lung_localization_testset_rho0.csv`. Code: `src/explain/explanation_link.py`. Tables:
 `docs/explanation_link_patient_disjoint_dedup_rho_v1_vision/`.
 
 ## Mask QC (visual, 24 random test images in `qc_lung_masks.png`)

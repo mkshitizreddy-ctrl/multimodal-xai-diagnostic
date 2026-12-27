@@ -130,7 +130,7 @@ def main():
     print("Raw weighted Grad-CAM maps before ReLU")
     print(result.to_string(index=False, float_format=lambda x: f"{x:.6f}"))
 
-    output_path = ROOT / "docs/gradcam_raw_zero_map_sample.csv"
+    output_path = ROOT / "docs/results/explanations/gradcam_raw_zero_map_sample.csv"
     result.to_csv(output_path, index=False)
     print(f"\nSaved sample measurements to: {output_path}")
 

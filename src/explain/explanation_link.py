@@ -50,7 +50,9 @@ def bootstrap_partial(x, ys: dict, control, seed: int, replicates: int) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Grad-CAM lung fraction versus audit logits.")
-    parser.add_argument("--localization", default="docs/lung_localization_testset_rho0.csv")
+    parser.add_argument(
+        "--localization", default="docs/results/localization/lung_localization_testset_rho0.csv"
+    )
     parser.add_argument(
         "--measurements",
         default="docs/shortcut_audit_patient_disjoint_dedup_rho_v1_vision/shortcut_audit_measurements.csv",

@@ -90,7 +90,7 @@ Frozen-model and retraining experiments on the same 1,165-image test split (deta
 
 **Interpretation:** AUROC of about 0.997 is reproduced from several different regions and cues, and no single one is necessary, so the headline AUROC says little about which evidence the model uses. These results do not show that the model reads lung pathology.
 
-Scripts: `src/explain/shortcut_audit.py`, `nonanatomical_baseline.py`, `baseline_discordance.py`, `cue_perturbation.py`, `explanation_link.py`, `region_probe.py`, `lung_aware_eval.py`, `silhouette_baseline.py`, `silhouette_aspect_check.py`, `outline_control_eval.py`, `resize_mode_eval.py`. Lung-aware training uses `configs/vision_lung_*.yaml` (resize controls: `configs/vision_resize_*.yaml`) after `python src/explain/cache_split_masks.py`.
+Scripts: `src/explain/shortcut_audit.py`, `nonanatomical_baseline.py`, `baseline_discordance.py`, `cue_perturbation.py`, `explanation_link.py`, `region_probe.py`, `lung_aware_eval.py`, `silhouette_baseline.py`, `silhouette_aspect_check.py`, `outline_control_eval.py`, `resize_mode_eval.py`. Lung-aware training uses `configs/vision_lung_*.yaml` (resize controls: `configs/vision_resize_*.yaml`) after `python src/explain/cache_split_masks.py`; `python scripts/run_lung_comparison.py` trains all 12 runs and can be resumed.
 
 ## Model and workflow
 
@@ -105,12 +105,13 @@ Analysis: Grad-CAM · lung localization · occlusion counterfactuals · calibrat
 ## Repository layout
 
 ```text
-data/       Dataset preparation scripts and split CSVs
+data/       Dataset preparation and audit scripts
 src/        Models, training, evaluation, and explainability code
-configs/    YAML experiment configurations
+scripts/    Multi-run training launcher
+configs/    YAML experiment configurations (index: configs/README.md)
 tests/      Automated tests
 dashboard/  Streamlit demo
-docs/       Experiment reports, metrics, and explainability artifacts
+docs/       Reports, metrics, and explainability artifacts (index: docs/README.md)
 ```
 
 Model checkpoints and training logs are not committed to Git.
@@ -172,7 +173,9 @@ The most recently recorded full test run passed **147 tests**, with eight third-
    ```bash
    python data/scripts/make_patient_disjoint_dedup_rho_variants.py
    python data/scripts/verify_patient_disjoint_dedup_rho_variants.py
+   python data/scripts/audit_dataset.py
    ```
+   The last command checks labels, patient overlap and near-duplicate images, and confirms that the test split matches the published results. It never changes a diagnosis label.
 4. **Configs.** The per-ρ YAML files `configs/{vision,fusion}_patient_disjoint_dedup_rho_v1_<ρ>.yaml` are committed; `data/scripts/make_patient_disjoint_dedup_rho_configs.py` regenerates them. Each config sets its own split CSVs, checkpoint directory, and log directory.
 5. **Train** (example: ρ = 0; repeat for each ρ). `configs/data.yaml` still supplies the class and feature names:
    ```bash

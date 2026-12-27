@@ -98,7 +98,7 @@ def main():
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--data-config", default="configs/data.yaml")
     parser.add_argument("--train-config", default="configs/vision_baseline.yaml")
-    parser.add_argument("--output-csv", default="docs/vision_baseline_results.csv")
+    parser.add_argument("--output-csv", default="docs/results/vision_metrics/vision_baseline_results.csv")
     args = parser.parse_args()
 
     data_cfg = load_config(args.data_config)

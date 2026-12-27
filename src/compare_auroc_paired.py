@@ -17,7 +17,7 @@ Example:
         --checkpoint-a checkpoints/vision_baseline/best_model.pth \\
         --checkpoint-b checkpoints/vision_label_smoothing/best_model.pth \\
         --label-a baseline --label-b label_smoothing \\
-        --output-csv docs/paired_bootstrap_label_smoothing.csv
+        --output-csv docs/results/auroc_comparisons/paired_bootstrap_label_smoothing.csv
 """
 
 import argparse

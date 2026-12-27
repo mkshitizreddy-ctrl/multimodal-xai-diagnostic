@@ -14,8 +14,8 @@ are unaffected. Only ECE/Brier/reliability are expected to change.
 
 Example:
     python src/fit_temperature.py --checkpoint checkpoints/vision_baseline/best_model.pth \\
-        --output-csv docs/temperature_scaling_vision.csv \\
-        --output-plot docs/reliability_diagram_vision_after_temp.png
+        --output-csv docs/results/calibration/temperature_scaling_vision.csv \\
+        --output-plot docs/results/calibration/reliability_diagram_vision_after_temp.png
 """
 
 import argparse

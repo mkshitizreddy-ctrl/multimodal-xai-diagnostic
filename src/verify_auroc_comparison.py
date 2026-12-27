@@ -191,7 +191,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--output-csv",
-        default="docs/auroc_verification_vision_vs_fusion_rho_v2_0.csv",
+        default="docs/results/auroc_comparisons/auroc_verification_vision_vs_fusion_rho_v2_0.csv",
     )
     args = parser.parse_args()
 

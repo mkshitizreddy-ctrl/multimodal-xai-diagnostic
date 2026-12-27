@@ -19,8 +19,8 @@ fitting is worth a visual sanity check for a jagged, overfit-looking curve.
 
 Example:
     python src/fit_isotonic.py --checkpoint checkpoints/vision_baseline/best_model.pth \\
-        --output-csv docs/isotonic_vision.csv \\
-        --output-plot docs/reliability_diagram_vision_after_isotonic.png
+        --output-csv docs/results/calibration/isotonic_vision.csv \\
+        --output-plot docs/results/calibration/reliability_diagram_vision_after_isotonic.png
 """
 
 import argparse
