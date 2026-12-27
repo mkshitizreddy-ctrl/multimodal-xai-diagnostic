@@ -123,6 +123,8 @@ def _inject_theme_css():
         .viewport img {{
             width: 100% !important;
             height: auto !important;
+            /* Streamlit sets scale-down, which left the 224 px overlay small in a large black box. */
+            object-fit: contain !important;
             display: block;
             margin: 0 auto;
         }}

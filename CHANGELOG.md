@@ -7,6 +7,7 @@ Tags: `v1.0` and `v2.0` are earlier snapshots (August 2026). `v3.0` marks the st
 October 2026 patient-disjoint audit. The `v0.x` headings below are internal phase labels, not tags.
 
 ## [Unreleased]
+- Demo: the heatmap now fills its frame (Streamlit's default image rule kept it at 224 px)
 - Demo: four sample X-rays from the test split (CC BY 4.0) can be chosen instead of uploading a file, with a headless test of the page
 - Docs: README states next to the headline result that patient separation is verified for Pneumonia images only, gives the audit counts for shared Normal numbers, and records that the splits were regenerated from a fresh download
 - Reorganization: 144 loose result files moved from `docs/` into `docs/results/<group>/`, with every reference updated; added `docs/README.md` and `configs/README.md` indexes. No result value changed. `benchmark_latency.py` is now in `scripts/` and `inspect_duplicate_images.py` in `data/scripts/`
