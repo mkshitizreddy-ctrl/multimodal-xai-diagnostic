@@ -44,7 +44,8 @@ def _discard_corrupt_weights() -> bool:
 @lru_cache(maxsize=1)
 def _load_segmentation_model():
     """Cached singleton loader — the model is ~100MB and downloaded once
-    on first use, then reused for every subsequent call in the process."""
+    on first use, then reused for every subsequent call in the process.
+    Runs on the GPU when there is one: on a CPU a single image takes seconds."""
     import torchxrayvision as xrv
 
     _discard_corrupt_weights()
@@ -54,7 +55,7 @@ def _load_segmentation_model():
         _discard_corrupt_weights()  # do not leave a broken download behind for the next attempt
         raise
     model.eval()
-    return model
+    return model.to("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def get_lung_mask(image_tensor: torch.Tensor, output_size: int, threshold: float = 0.3) -> np.ndarray:
@@ -92,8 +93,8 @@ def get_lung_mask(image_tensor: torch.Tensor, output_size: int, threshold: float
     )
 
     with torch.no_grad():
-        logits = model(resized)
-    probs = torch.sigmoid(logits)[0]  # [14, 512, 512]
+        logits = model(resized.to(next(model.parameters()).device))
+    probs = torch.sigmoid(logits)[0].cpu()  # [14, 512, 512]
 
     left_lung_idx = model.targets.index("Left Lung")
     right_lung_idx = model.targets.index("Right Lung")
