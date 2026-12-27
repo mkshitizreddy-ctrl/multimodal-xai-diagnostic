@@ -29,9 +29,9 @@ def youden_threshold(labels: np.ndarray, scores: np.ndarray) -> float:
 
 
 def paired_bootstrap(
-    labels: np.ndarray, first: np.ndarray, second: np.ndarray, samples: int, seed: int = 0
+    labels: np.ndarray, first: np.ndarray, second: np.ndarray, samples: int, seed: int = 0, level: float = 95
 ) -> dict[str, float]:
-    """Seed-averaged AUROC difference (first - second) with a 95% interval over images.
+    """Seed-averaged AUROC difference (first - second) with a `level`% interval over images.
 
     `first` and `second` are [seeds, images]. Images are resampled within each class and the same
     resample is used for every model. The interval does not include training-seed variation, so the
@@ -50,7 +50,7 @@ def paired_bootstrap(
     for _ in range(samples):
         resampled = [rng.choice(group, len(group)) for group in (positives, negatives)]
         draws.append(np.mean(differences(np.concatenate(resampled))))
-    low, high = np.percentile(draws, [2.5, 97.5])
+    low, high = np.percentile(draws, [(100 - level) / 2, (100 + level) / 2])
     return {
         "difference": float(np.mean(observed)), "ci_low": float(low), "ci_high": float(high),
         "min_seed": float(min(observed)), "max_seed": float(max(observed)),

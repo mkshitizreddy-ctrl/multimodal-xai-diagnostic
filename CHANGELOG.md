@@ -7,6 +7,7 @@ Tags: `v1.0` and `v2.0` are earlier snapshots (August 2026). `v3.0` marks the st
 October 2026 patient-disjoint audit. The `v0.x` headings below are internal phase labels, not tags.
 
 ## [Unreleased]
+- Research: plan and code for finding the cause of the outside-hospital drop and repairing it with local labels (`docs/outside_repair/PLAN.md`, `src/outside/`). Rules written before the VinDr-PCXR training images were used; no results yet
 - Demo fix: the sample pictures were broken on the live site because Streamlit Cloud failed to serve them; they are now written into the page
 - Research: outside-hospital results (`docs/external_test/`). On 1,077 VinDr-PCXR test images every kind of model falls from AUROC 0.997 to 0.63-0.67, and lungs-only training gives no benefit over whole X-rays (-0.001, 95% interval -0.025 to 0.023). README, demo, model card and paper updated
 - Research: centre-crop resize control (3 seeds), left out in November. Test AUROC 0.9969 ± 0.0004 versus 0.9973 ± 0.0011 for stretch
