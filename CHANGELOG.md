@@ -7,7 +7,7 @@ Tags: `v1.0` and `v2.0` are earlier snapshots (August 2026). `v3.0` marks the st
 October 2026 patient-disjoint audit. The `v0.x` headings below are internal phase labels, not tags.
 
 ## [Unreleased]
-- Reorganization: 144 loose result files moved from `docs/` into `docs/results/<group>/`, with every reference updated; added `docs/README.md` and `configs/README.md` indexes. No result value changed
+- Reorganization: 144 loose result files moved from `docs/` into `docs/results/<group>/`, with every reference updated; added `docs/README.md` and `configs/README.md` indexes. No result value changed. `benchmark_latency.py` is now in `scripts/` and `inspect_duplicate_images.py` in `data/scripts/`
 - Tooling: `data/scripts/audit_dataset.py` (label, patient-overlap and near-duplicate checks) and `scripts/run_lung_comparison.py` (resumable launcher for the 12 lung-dependence runs), with tests
 - Research: patient-clustered bootstrap (`src/explain/cluster_bootstrap.py`, `tests/test_cluster_bootstrap.py`, `docs/cluster_bootstrap/`). Resampling Pneumonia images by patient changes interval widths of the frozen-checkpoint audit and cue perturbations by at most about 5% (width ratio 0.96 to 1.05)
 - Research: resize control results (3 seeds). Aspect-preserving padding gives test AUROC 0.9976 ± 0.0007 versus 0.9973 ± 0.0011 for stretch, and at least 0.989 in each aspect-ratio bin; added `src/explain/resize_mode_summary.py`, notes, paper sentence and README bullet
@@ -64,7 +64,7 @@ October 2026 patient-disjoint audit. The `v0.x` headings below are internal phas
   the corrected run (dedup checkpoint, 897 nonzero maps) shows Grad-CAM deletion beating random
   deletion at 5–20% but the difference reversing at 40%. Intervention-specific proxy only.
 - `docs/session_audit_2026-10-27.md` and preserved GPU latency utilities
-  (`benchmark_latency.py`, which now takes a required `--cudnn-benchmark` / `--no-cudnn-benchmark`
+  (`scripts/benchmark_latency.py`, which now takes a required `--cudnn-benchmark` / `--no-cudnn-benchmark`
   flag; it replaces the earlier `benchmark_latency.py` / `benchmark_latency_v2.py` pair). No latency
   results are claimed.
 - CI now triggers on `master`, and ruff covers `src/`, `dashboard/`, `tests/`, `data/`, and the

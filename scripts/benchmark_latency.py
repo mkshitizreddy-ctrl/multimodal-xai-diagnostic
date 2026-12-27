@@ -1,8 +1,12 @@
 import argparse
 import statistics
 import subprocess
+import sys
+from pathlib import Path
 
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.models.fusion import ChestXrayFusionModel
 from src.models.vision_encoder import ChestXrayVisionModel

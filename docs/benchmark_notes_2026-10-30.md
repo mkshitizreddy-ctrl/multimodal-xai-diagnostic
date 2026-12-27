@@ -6,7 +6,7 @@ their limits are recorded.
 
 ## Setup
 
-- Script: `benchmark_latency.py` (commit `c486c9b`), run once with each `--cudnn-benchmark` /
+- Script: `scripts/benchmark_latency.py` (commit `c486c9b`), run once with each `--cudnn-benchmark` /
   `--no-cudnn-benchmark` setting, one after the other.
 - Hardware / software: NVIDIA GeForce RTX 4060 Laptop GPU, PyTorch 2.9.1+cu128.
 - Models: the rho = 0 patient-disjoint, deduplicated vision and fusion checkpoints. Vision has
