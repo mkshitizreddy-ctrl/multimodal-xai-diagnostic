@@ -10,6 +10,7 @@ scikit-learn==1.9.0
 
 # Imaging / DICOM
 pydicom==3.0.2
+python-gdcm==3.2.2  # decodes the JPEG Lossless DICOM files in VinDr-PCXR
 kagglehub==1.0.2
 huggingface_hub==1.26.1
 Pillow==12.2.0
