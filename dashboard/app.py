@@ -403,9 +403,13 @@ def outline_region(image: np.ndarray, mask: np.ndarray) -> np.ndarray:
 
 
 @st.cache_data
-def sample_thumbnail(file_name: str) -> Image.Image:
-    """Centre square of a sample X-ray, so that all four previews have the same shape."""
-    return ImageOps.fit(Image.open(SAMPLES_DIR / file_name).convert("L"), (360, 360))
+def sample_thumbnail(file_name: str) -> bytes:
+    """Centre square of a sample X-ray as a JPEG, so that all four previews have the same shape."""
+    buffer = io.BytesIO()
+    ImageOps.fit(Image.open(SAMPLES_DIR / file_name).convert("L"), (360, 360)).save(
+        buffer, "JPEG", quality=85
+    )
+    return buffer.getvalue()
 
 
 def render_findings():
@@ -420,7 +424,11 @@ def render_findings():
             "Training on the lungs only did not help."
         )
     with figure_col:
-        render_svg(TRANSFER_FIGURE, "Test AUROC on the model's own dataset and at an outside hospital")
+        render_picture(
+            TRANSFER_FIGURE.read_bytes(),
+            "image/svg+xml",
+            "Test AUROC on the model's own dataset and at an outside hospital",
+        )
     text_col, figure_col = st.columns([2, 3], gap="large")
     with text_col:
         st.markdown(
@@ -432,13 +440,17 @@ def render_findings():
             f"[Read the study]({REPO_URL})"
         )
     with figure_col:
-        render_svg(FINDINGS_FIGURE, "Test AUROC by what the model was shown")
+        render_picture(
+            FINDINGS_FIGURE.read_bytes(), "image/svg+xml", "Test AUROC by what the model was shown"
+        )
 
 
-def render_svg(path: Path, alt: str):
-    data = base64.b64encode(path.read_bytes()).decode("ascii")
+def render_picture(data: bytes, mime: str, alt: str, style: str = ""):
+    """A picture written into the page itself. st.image is not used because Streamlit Cloud answered its
+    media links with an internal server error (December 2026), which left broken pictures."""
+    source = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
     st.markdown(
-        f'<img src="data:image/svg+xml;base64,{data}" style="width:100%" alt="{html.escape(alt)}">',
+        f'<img src="{source}" style="width:100%;{style}" alt="{html.escape(alt)}">',
         unsafe_allow_html=True,
     )
 
@@ -627,7 +639,12 @@ def main():
         *sample_columns, upload_column = st.columns([1] * len(SAMPLES) + [1.7], gap="medium")
     for column, (name, file_name) in zip(sample_columns, SAMPLES.items()):
         with column:
-            st.image(sample_thumbnail(file_name), width="stretch")
+            render_picture(
+                sample_thumbnail(file_name),
+                "image/jpeg",
+                f"Sample X-ray: {name}",
+                "border-radius:8px;margin-bottom:12px",
+            )
             if st.button(name, key=f"sample_{file_name}", width="stretch"):
                 st.session_state["sample"] = name
     with upload_column:

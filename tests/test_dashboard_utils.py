@@ -165,6 +165,8 @@ def test_choosing_a_sample_runs_the_whole_page():
     assert any("Model predicts" in block.value for block in app.markdown)
     assert dashboard_app.FINDINGS_FIGURE.is_file()
     assert dashboard_app.TRANSFER_FIGURE.is_file()
+    # Streamlit Cloud failed to serve st.image files, so every picture is written into the page.
+    assert "st.image(" not in Path(dashboard_app.__file__).read_text(encoding="utf-8")
 
 
 def test_score_card_names_the_prediction_and_the_side_of_the_cut_off():
