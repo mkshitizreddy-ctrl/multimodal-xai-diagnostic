@@ -27,7 +27,9 @@ carried redundantly: the label is recoverable from file size alone (AUROC 0.980)
 outside the lungs alone gave 0.96. These results do not show that the model reads lung pathology.
 On an outside paediatric data set from Vietnam (VinDr-PCXR, 1,077 images) mean AUROC fell to 0.652 for
 full-image and 0.651 for thorax-only models (difference $-0.001$, 95\% CI: $-0.025$ to $0.023$), so restricting
-training to the lungs did not improve transfer.
+training to the lungs did not improve transfer. On held-out images from the same source, matching framing and brightness raised
+AUROC from 0.673 to 0.749 and retraining on 500 local images gave 0.763, but Grad-CAM agreement with radiologists'
+boxes fell slightly ($-0.040$, 95\% CI: $-0.060$ to $-0.021$) and no heatmap beat a fixed average box.
 Earlier experiments on a 624-image test split (vision AUROC 0.9604, 95\% CI: 0.9412--0.9757) are also
 reported, all with bootstrap confidence intervals. Extending the CBAM comparison from three to five seeds
 showed that its apparent benefit on ranking and on Grad-CAM lung localization was not distinguishable from
@@ -232,8 +234,9 @@ Deleted & All ($n=897$) & Pneumonia ($n=847$) & Normal ($n=50$) \\
 \section{Limitations}
 The training data are pediatric and from a single public source, and performance
 dropped sharply on the one outside data set tested
-(Section~\ref{sec:external}). That test cannot separate the effects of hospital,
-equipment, case mix and labelling practice, and other populations remain untested. The fusion metadata are synthetic and deliberately
+(Section~\ref{sec:external}). Framing and brightness explained part of the drop
+(Section~\ref{sec:repair}), but the effects of case mix, severity and labelling practice
+cannot be separated, and other populations remain untested. The fusion metadata are synthetic and deliberately
 label-correlated, so they must not be interpreted as real clinical evidence.
 Grad-CAM and the lung-energy fraction are explanatory proxies rather than
 ground-truth lesion localization measures. The CBAM and attention-consistency
@@ -268,7 +271,7 @@ frozen-checkpoint analyses changed widths by at most about 5\%); the
 intervention and cue analyses use one frozen checkpoint; the lung-aware variants
 use three seeds, so the reported standard deviations are rough guides; gray-fill
 interventions are out of distribution for the model; no multiplicity adjustment
-was applied; and, apart from the outside test, everything is on one paediatric data set.
+was applied; and, apart from the outside data (Sections~\ref{sec:external} and~\ref{sec:repair}), everything is on one paediatric data set.
 
 \section{Conclusion}
 DenseNet-121 provides strong held-out ranking performance for this research
@@ -291,8 +294,9 @@ deletion disappeared at the largest deletion fraction. Interventions, acquisitio
 lung-aware retraining showed that the near-ceiling AUROC is carried redundantly by the lung region, a fixed
 central box, the region outside the lungs, and cues recoverable from file size, so it says little about which
 evidence the model uses. On an outside paediatric data set AUROC fell to about
-0.65 whether the models had been trained on full images or on the lungs only. Future work should identify what
-causes this drop, test whether a small number of local labels recovers performance, use patient-linked data, compare explanations with expert annotations, and
+0.65 whether the models had been trained on full images or on the lungs only. Framing and brightness explained part of this drop, and 500 local images raised AUROC from
+0.673 to 0.763 on held-out images, but the primary heatmap check became slightly worse. A better score was therefore
+not evidence of better localization. Future work should explain the rest of the drop, use patient-linked data, and
 extend the remaining three-seed comparisons and the label-smoothing value
 sweep to five seeds for full statistical consistency with the results
 reported here.

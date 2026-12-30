@@ -1,0 +1,17 @@
+split,start,local_images,condition,auroc_mean,auroc_std,sensitivity_at_90_specificity_mean,sensitivity_at_90_specificity_std
+holdout,guangzhou,0,original,0.6734,0.0152,0.2568,0.0434
+holdout,guangzhou,0,framing_and_brightness,0.7488,0.0045,0.3406,0.0126
+holdout,guangzhou,100,original,0.741,0.0134,0.4062,0.034
+holdout,imagenet,100,original,0.6669,0.0252,0.2939,0.0373
+holdout,guangzhou,500,original,0.763,0.0231,0.4438,0.0501
+holdout,imagenet,500,original,0.7084,0.0312,0.3631,0.0396
+holdout,guangzhou,all,original,0.8087,0.0085,0.5228,0.0275
+holdout,imagenet,all,original,0.8103,0.0054,0.5228,0.0176
+test,guangzhou,0,original,0.6517,0.0415,0.2373,0.0493
+test,guangzhou,0,framing_and_brightness,0.7502,0.0067,0.3863,0.0148
+test,guangzhou,100,original,0.7375,0.0186,0.415,0.0379
+test,imagenet,100,original,0.6828,0.0271,0.3046,0.0274
+test,guangzhou,500,original,0.7717,0.0198,0.4562,0.0198
+test,imagenet,500,original,0.7283,0.017,0.3784,0.035
+test,guangzhou,all,original,0.8309,0.0078,0.5902,0.0148
+test,imagenet,all,original,0.8273,0.0124,0.5765,0.0176

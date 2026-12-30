@@ -62,7 +62,8 @@ Difference from the whole-X-ray models on `primary`:
 
 ## What it does not show
 
-- **Why the score falls.** Hospital, equipment, image export, age range, disease severity and the way
+- **Why the score falls.** A [later study](../outside_repair/README.md) found that framing and brightness explain
+  part of it. Hospital, equipment, image export, age range, disease severity and the way
   pneumonia was labelled all differ at once. Part of the drop may be label differences and not model errors.
 - **That lung masks are useless.** The segmenter was trained on adult X-rays and probably works less well
   here: 48 of 1,397 masks cover under 10% of the image (2 of 1,165 at home), and the median lung area is

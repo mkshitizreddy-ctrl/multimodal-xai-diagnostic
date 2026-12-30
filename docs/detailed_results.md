@@ -1,10 +1,14 @@
 # Detailed results
 
-The numbers behind the [README](../README.md) summary. Except for the outside-hospital test, everything uses the same 1,165-image test split.
+The numbers behind the [README](../README.md) summary. Except for the two outside-hospital sections, everything uses the same 1,165-image test split.
 
 ## Outside-hospital test
 
 On the VinDr-PCXR test split (170 pneumonia, 907 no finding) mean AUROC over three runs is 0.652 for whole-X-ray models, 0.651 for lungs only, 0.628 for a fixed centre box and 0.673 when half the training images were lungs only. The main comparison, lungs only minus whole X-ray, is -0.001 (95% interval -0.025 to 0.023). Method, sensitivity and caveats: [`external_test/`](external_test/README.md).
+
+## Cause, repair and heatmaps at the outside hospital
+
+On 1,212 VinDr-PCXR X-rays set aside for one final test, matching framing and brightness raised the mean AUROC of the whole-X-ray models from 0.673 to 0.749 (+0.075, 95% interval 0.040 to 0.111). Retraining on 500 local X-rays gave 0.763 from the original models and 0.708 from ImageNet weights (+0.055, 0.037 to 0.072); all 4,845 gave 0.809 and 0.810. Grad-CAM agreement with radiologists' boxes changed by -0.040 (-0.060 to -0.021) with 500 images, and no heatmap beat one average box (0.945). Tables and limits: [`outside_repair/`](outside_repair/README.md).
 
 ## Latest experiment: patient-disjoint, deduplicated evaluation
 

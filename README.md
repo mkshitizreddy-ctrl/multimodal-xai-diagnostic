@@ -1,10 +1,10 @@
 # Can you trust a 0.998 pneumonia classifier?
 
-An explainable-AI study of pneumonia detection in children's chest X-rays. The model scores 0.998 AUROC on its own test set. **At another hospital it falls to about 0.65**, and training on the lungs only did not prevent that.
+An explainable-AI study of pneumonia detection in children's chest X-rays. The model scores 0.998 AUROC on its own test set. **At another hospital it falls to about 0.65**, and training on the lungs only did not prevent that. Retraining on local X-rays raised the score, but the heatmaps did not show that it had learned to look at the disease.
 
 [![Tests](https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic/actions/workflows/tests.yml/badge.svg)](https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic/actions)
 
-**[Try the live demo](https://multimodal-xai-diagnostic-yhqvbbhkejld2b6jodcvh2.streamlit.app/)** · [Detailed results](docs/detailed_results.md) · [Model card](docs/model_card.md) · [Paper draft](docs/research_paper_main.tex)
+**[Try the live demo](https://multimodal-xai-diagnostic-yhqvbbhkejld2b6jodcvh2.streamlit.app/)** · [Detailed results](docs/detailed_results.md) · [Repair study](docs/outside_repair/README.md) · [Model card](docs/model_card.md) · [Paper draft](docs/research_paper_main.tex)
 
 > **Research prototype only.** Not clinically validated; do not use it for medical decisions.
 
@@ -21,7 +21,20 @@ An explainable-AI study of pneumonia detection in children's chest X-rays. The m
 
 The outcome and the main comparison were fixed before the test ran. Hospitals also label pneumonia differently, so part of the drop may not be model error. Details: [`docs/external_test/`](docs/external_test/README.md).
 
-## 2. The score was never good evidence
+## 2. Repair raises the score, not the trust
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/repair_dark.svg">
+  <img src="docs/assets/repair_light.svg" alt="On Vietnam X-rays set aside for the final test, AUROC rises from 0.673 to 0.749 with framing and brightness fixed, 0.763 after 500 local X-rays and 0.809 after all 4,845. Heatmap agreement with radiologists' boxes stays below the 0.945 of one average box.">
+</picture>
+
+- **Framing and brightness explain part of the drop.** Matching both to the original images raised AUROC from 0.673 to 0.749 without any training. Most of the drop is still unexplained.
+- **500 local X-rays gave 0.763, and all 4,845 gave 0.81.** With 500, starting from the original models beat starting from general ImageNet weights by 0.055 (95% interval 0.037 to 0.072). With all of them there was no difference.
+- **The main heatmap check got slightly worse.** Agreement with radiologists' boxes changed by -0.040 (95% interval -0.060 to -0.021). A second heatmap method improved, but no heatmap beat one average box used for every child.
+
+These scores come from 1,212 X-rays that were set aside for the end and not used to train or choose anything, with the rules written first. They are not the X-rays of section 1, so the starting score differs (0.673, not 0.652). Details: [`docs/outside_repair/`](docs/outside_repair/README.md).
+
+## 3. The score was never good evidence
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/evidence_dark.svg">
@@ -92,7 +105,7 @@ docs/       Reports and result files (index: docs/README.md)
 ## Limitations
 
 - Tabular features (including age, gender, temperature, and SpO₂) are synthetic and intentionally correlated with the target at different signal strengths.
-- The models were trained on a single pediatric cohort. The one outside test so far (VinDr-PCXR, Vietnam) shows a large drop, and it cannot separate the effects of hospital, equipment, patients and labelling.
+- The models were trained on a single pediatric cohort. The one outside test so far (VinDr-PCXR, Vietnam) shows a large drop. Framing and brightness explain part of it; the effects of patients, severity and labelling cannot be separated.
 - Patient IDs are available for pneumonia images but not reliably identifiable for Normal images; patient-level separation cannot be fully verified for the Normal class. In the current split, 52 Normal `IM` numbers occur in more than one split (150 images, 37 of them among the 316 Normal test images). These may or may not be the same children.
 - AUROC values in the latest experiment are near ceiling, so small numerical differences require caution. DeLong p-values were Holm–Bonferroni-adjusted across the five ρ comparisons, but the bootstrap confidence intervals are unadjusted and all comparisons reuse one test set.
 - Grad-CAM and lung-energy fractions are explanatory proxies. Zero heatmaps are a known limitation, and inpainting counterfactuals do not establish causality.

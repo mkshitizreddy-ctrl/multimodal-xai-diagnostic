@@ -229,9 +229,58 @@ from $-0.039$ to $0.106$, so we do not claim an improvement. Restricting the out
 comparing with all other images, gave the same picture (baseline 0.655 and 0.645, thorax-only 0.652 and 0.642).
 
 A similar drop was reported for a dual-view ensemble trained on the same source data (0.976 to
-0.742)~\cite{alam2026transportability}. The cause cannot be identified here, because hospital, equipment, case mix
+0.742)~\cite{alam2026transportability}. This test alone cannot identify the cause, because hospital, equipment, case mix
 and labelling practice change together, and part of the drop may reflect different label definitions. The lung
 masks may also be worse on these images: 48 of 1,397 cover less than 10\% of the image (2 of 1,165 internally).
+
+\subsection{Cause, repair and heatmaps at the outside hospital}
+\label{sec:repair}
+A second study used the VinDr-PCXR training split. Its rules were written before any of these images was used. A
+random 20\% of each class (183 pneumonia, 1,029 no finding) was held out and scored once; after removing
+near-duplicates of held-out and test images, 4,845 images (732 pneumonia) remained for the experiments. The data
+set has no patient identifiers, so patient overlap cannot be excluded.
+
+\paragraph{Cause.} The three full-image models scored the 4,845 images after one change at a time, without training.
+A change counted only if its 99\% interval was above zero and all three models improved. Moving the lungs to their
+typical position in the source data gave $+0.033$ (99\% CI: $0.017$ to $0.049$) and also beat a centre crop of the
+same size; matching the grey-level distribution gave $+0.038$ ($0.023$ to $0.052$); JPEG compression gave $+0.001$
+($-0.001$ to $0.002$). Both effective changes together raised held-out AUROC from 0.673 to 0.749 ($+0.075$, 95\% CI:
+$0.040$ to $0.111$). Most of the drop remains unexplained.
+
+\paragraph{Repair.} Models were retrained with a fixed recipe on 100, 500 or all 4,845 images, starting from the
+source models or from ImageNet weights (Table~\ref{tab:repair}). In the primary comparison, 500 images, the source
+start was better by $0.055$ (95\% CI: $0.037$ to $0.072$) and in all nine runs. With all images there was no
+measurable difference ($-0.002$, $-0.017$ to $0.014$). AUROC stopped at 0.81, so labels or task difficulty may limit
+the score on these data.
+
+\begin{table}[htbp]
+\centering
+\caption{Held-out outside images after retraining. AUROC is mean $\pm$ SD over runs (three before retraining and for all images,
+nine otherwise). Agreement is the mean probability that a pixel inside the radiologists' boxes is hotter than one outside,
+for the source start (182 pneumonia images; 0.5 is chance).}
+\label{tab:repair}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{AUROC} & \multicolumn{2}{c}{Agreement, source start} \\
+Local images & Source start & ImageNet start & Grad-CAM & Input gradient \\
+\midrule
+None & $0.673\pm0.015$ & --- & 0.467 & 0.730 \\
+100 & $0.741\pm0.013$ & $0.667\pm0.025$ & 0.399 & 0.828 \\
+500 & $0.763\pm0.023$ & $0.708\pm0.031$ & 0.427 & 0.828 \\
+All 4,845 & $0.809\pm0.008$ & $0.810\pm0.005$ & 0.449 & 0.856 \\
+\midrule
+Average box & --- & --- & 0.945 & 0.945 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Heatmaps.} The primary check did not improve: with 500 images, Grad-CAM agreement with the boxes changed
+by $-0.040$ (95\% CI: $-0.060$ to $-0.021$; range over runs $-0.140$ to $0.042$). The smoothed input gradient, a
+secondary method, improved by $0.098$ ($0.085$ to $0.110$). No model exceeded the average box of the training images
+with either method, so by the rule fixed in advance these heatmaps are not useful for locating disease. The boxes
+come from one radiologist per image and can be large. The official test split gave the same pattern for all three
+parts.
 
 \subsection{Summary}
 Test AUROC of about 0.997 is reproduced from the dilated thorax alone, from a fixed central box alone, and (at
@@ -241,5 +290,6 @@ matched displaced region costs and the lung fraction of Grad-CAM tracks part of 
 region, outline or cue is necessary. The 0.998 AUROC therefore says little about which evidence the model
 uses. The experiments neither show that any of these models reads lung pathology nor support a claim of
 clinical validity. At an outside hospital, full-image and thorax-only models both fell to an AUROC of about 0.65.
+Local labels recovered part of that loss, without evidence that the model attends to the disease.
 Random-background training did not reduce reliance on non-lung regions, whereas
 thorax-only training removed most of it by construction.

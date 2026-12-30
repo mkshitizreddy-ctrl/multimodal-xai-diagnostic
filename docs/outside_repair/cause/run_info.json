@@ -1,0 +1,7 @@
+{
+  "pneumonia": 732,
+  "no_finding": 4113,
+  "not_cropped_small_lung_mask": 18,
+  "best_condition": "framing_and_brightness",
+  "interval_percent": 99
+}

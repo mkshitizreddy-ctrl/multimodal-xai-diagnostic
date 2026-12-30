@@ -11,7 +11,8 @@ on inputs they were not trained for moved by up to 0.1. See [`rerun_2026_12/`](r
 
 **Outside-hospital test (December 2026):** on children's X-rays from Vietnam the baseline and thorax-only models
 both fall to AUROC 0.65, so restricting training to the thorax did not help there. See
-[`external_test/`](external_test/README.md).
+[`external_test/`](external_test/README.md). What explains and repairs part of the drop:
+[`outside_repair/`](outside_repair/README.md).
 
 ## Variants
 

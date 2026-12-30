@@ -1,0 +1,7 @@
+comparison,difference,ci_low,ci_high,min_seed,max_seed
+lung_framing - original,0.0327,0.0165,0.0488,0.0192,0.0435
+centre_framing - original,0.0125,-0.0046,0.0288,-0.0164,0.0336
+brightness - original,0.0377,0.0229,0.0519,0.0239,0.0612
+jpeg - original,0.0006,-0.0005,0.0017,0.0002,0.0012
+framing_and_brightness - original,0.0593,0.031,0.0859,0.0376,0.0828
+lung_framing - centre_framing,0.0203,0.0064,0.0336,0.0099,0.0356

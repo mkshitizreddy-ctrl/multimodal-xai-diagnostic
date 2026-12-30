@@ -1,7 +1,8 @@
 """Draw the README and demo figures from the committed result files.
 
 Reads the summary CSVs in docs/ (no model, dataset or GPU needed) and writes, in a light and a dark
-version, docs/assets/evidence_*.svg (what the score needs) and transfer_*.svg (the outside hospital).
+version, docs/assets/evidence_*.svg (what the score needs), transfer_*.svg (the outside hospital) and
+repair_*.svg (score and heatmaps there after repair).
 
 Usage:
     python scripts/make_figures.py
@@ -184,15 +185,93 @@ def draw_transfer(table: pd.DataFrame, theme: dict, path: Path) -> None:
     plt.close(fig)
 
 
+def draw_repair(final: pd.DataFrame, maps: pd.DataFrame, own: float, theme: dict, path: Path) -> None:
+    """Hold-out AUROC and heatmap agreement on one scale, before and after repair of the Guangzhou models."""
+    final = final[(final["split"] == "holdout") & (final["start"] == "guangzhou")]
+    maps = maps[maps["split"] == "holdout"]
+    box = float(maps.loc[maps["start"] == "average box", "agreement"].iloc[0])
+    maps = maps[maps["start"] == "guangzhou"].set_index(["local_images", "method"])["agreement"]
+    rows = [
+        ("Before repair", "0", "original"),
+        ("Framing and brightness fixed", "0", "framing_and_brightness"),
+        ("Retrained on 100 local X-rays", "100", "original"),
+        ("Retrained on 500 local X-rays", "500", "original"),
+        ("Retrained on all 4,845", "all", "original"),
+    ]
+    fig, (top, bottom) = plt.subplots(
+        2, 1, figsize=(8, 7.4), facecolor=theme["bg"], gridspec_kw={"height_ratios": [5, 4]}
+    )
+
+    def number(ax, value, y):
+        ax.annotate(f"{value:.3f}", (value, y), (0, 10), textcoords="offset points", ha="center",
+                    color=theme["text"], fontsize=11.5)  # fmt: skip
+
+    for row, (label, images, condition) in enumerate(rows):
+        runs = final.loc[(final["local_images"] == images) & (final["condition"] == condition), "auroc"]
+        top.plot(runs, [-row] * len(runs), "|", markersize=13, color=theme["mark2"], zorder=2)
+        top.plot(runs.mean(), -row, "o", markersize=11, color=theme["mark2"],
+                 markeredgecolor=theme["bg"], markeredgewidth=1.5, zorder=3)  # fmt: skip
+        number(top, runs.mean(), -row)
+    kept = [row for row in rows if row[2] == "original"]
+    for row, (label, images, _condition) in enumerate(kept):
+        for method, fill in (("gradcam", theme["mark2"]), ("gradient", theme["bg"])):
+            bottom.plot(maps[images, method], -row, "o", markersize=10, markerfacecolor=fill,
+                        markeredgecolor=theme["mark2"], markeredgewidth=2, zorder=3)  # fmt: skip
+            number(bottom, maps[images, method], -row)
+
+    for ax, title, group, line, line_label, color in (
+        (top, "The score rises (AUROC)", rows, own, f"Own dataset {own:.3f}", theme["mark"]),
+        (bottom, "No heatmap beats a fixed guess (agreement with boxes)", kept, box,
+         f"Average box {box:.3f}", theme["muted"]),
+    ):  # fmt: skip
+        ax.set_facecolor(theme["bg"])
+        ax.set_xlim(0.35, 1.0)
+        ax.set_ylim(-len(group) + 0.45, 0.95)
+        for row, (label, *_rest) in enumerate(group):
+            ax.text(-0.55, -row, label, transform=ax.get_yaxis_transform(), color=theme["text"],
+                    fontsize=12, va="center")  # fmt: skip
+            ax.axhline(-row, color=theme["grid"], linewidth=1, zorder=1)
+        ax.axvline(0.5, color=theme["muted"], linewidth=1, zorder=1)
+        ax.axvline(line, color=color, linewidth=2, linestyle=(0, (4, 3)), zorder=1, clip_on=False)
+        ax.text(line, 1.0, line_label, transform=ax.get_xaxis_transform(), color=theme["text"], fontsize=11,
+                ha="right", va="bottom")  # fmt: skip
+        ax.text(0.5, 1.0, "Guessing 0.5", transform=ax.get_xaxis_transform(), color=theme["muted"],
+                fontsize=11, ha="center", va="bottom")  # fmt: skip
+        ax.text(-0.55, 1.13, title, transform=ax.transAxes, color=theme["text"], fontsize=13.5,
+                fontweight="bold", va="bottom")  # fmt: skip
+        ax.set_yticks([])
+        ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
+        ax.tick_params(axis="x", colors=theme["muted"], length=0, labelsize=10.5)
+        ax.spines[:].set_visible(False)
+    names = {"Grad-CAM (main check)": theme["mark2"], "Input gradient": theme["bg"]}
+    marks = [
+        plt.Line2D([], [], marker="o", linestyle="", markersize=10, markerfacecolor=fill,
+                   markeredgecolor=theme["mark2"], markeredgewidth=2, label=name)
+        for name, fill in names.items()
+    ]  # fmt: skip
+    legend = fig.legend(handles=marks, loc="lower left", bbox_to_anchor=(0.015, 0.0), ncols=2,
+                        frameon=False, fontsize=11.5)  # fmt: skip
+    for text in legend.get_texts():
+        text.set_color(theme["text"])
+    fig.subplots_adjust(left=0.37, right=0.965, top=0.90, bottom=0.11, hspace=0.45)
+    fig.savefig(path, facecolor=theme["bg"], metadata={"Date": None})
+    plt.close(fig)
+
+
 def main():
     matplotlib.rcParams.update({"font.family": "DejaVu Sans", "svg.hashsalt": "figures"})
     groups = load_groups(ROOT / "docs")
     outside = pd.read_csv(ROOT / "docs" / "external_test" / "test" / "per_model.csv")
+    own = outside.loc[(outside["group"] == "baseline") & (outside["target"] == "internal"), "auroc"].mean()
+    repair = ROOT / "docs" / "outside_repair"
+    final = pd.read_csv(repair / "final" / "per_model.csv", dtype={"local_images": str})
+    maps = pd.read_csv(repair / "heatmaps" / "summary.csv", dtype={"local_images": str})
     for name, theme in THEMES.items():
         path = ROOT / "docs" / "assets" / f"evidence_{name}.svg"
         draw(groups, theme, path)
         draw_transfer(outside, theme, path.with_name(f"transfer_{name}.svg"))
-        print(f"wrote {path.relative_to(ROOT)} and transfer_{name}.svg")
+        draw_repair(final, maps, own, theme, path.with_name(f"repair_{name}.svg"))
+        print(f"wrote {path.relative_to(ROOT)}, transfer_{name}.svg and repair_{name}.svg")
 
 
 if __name__ == "__main__":

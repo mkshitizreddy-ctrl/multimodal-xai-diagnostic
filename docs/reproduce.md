@@ -29,7 +29,7 @@ Run the test suite:
 python -m pytest -q
 ```
 
-The most recently recorded full test run passed **164 tests**, with eight third-party deprecation warnings. Run the tests locally to verify your environment. For multi-seed experiments, use separate `--checkpoint-dir` and `--log-dir` values to avoid overwriting outputs. Check the relevant YAML configuration and each script's `--help` before running other experiment variants.
+The most recently recorded full test run passed **179 tests**, with ten third-party deprecation warnings. Run the tests locally to verify your environment. For multi-seed experiments, use separate `--checkpoint-dir` and `--log-dir` values to avoid overwriting outputs. Check the relevant YAML configuration and each script's `--help` before running other experiment variants.
 
 ## Reproducing the experiments
 
@@ -61,4 +61,24 @@ The most recently recorded full test run passed **164 tests**, with eight third-
    `python scripts/run_lung_comparison.py` (12 runs, resumable), then `src/explain/lung_aware_eval.py` and
    `src/explain/outline_control_eval.py`. The other audit scripts are listed in
    [`lung_aware_notes.md`](lung_aware_notes.md) and [`detailed_results.md`](detailed_results.md).
-9. **Figures.** `python scripts/make_figures.py` redraws the README chart from the committed result files.
+9. **Figures.** `python scripts/make_figures.py` redraws the README charts and `python scripts/plot_cause.py` the
+   cause chart, both from the committed result files.
+
+## Outside-hospital cause, repair and heatmaps
+
+You need your own PhysioNet access to VinDr-PCXR, the prepared test split of the
+[outside-hospital test](external_test/README.md) and the three whole-X-ray models. The rules are in
+[`outside_repair/PLAN.md`](outside_repair/PLAN.md). Run in this order:
+
+```bash
+python data/scripts/prepare_vindr_pcxr.py --split train
+python data/scripts/split_vindr_train.py
+python src/outside/find_cause.py
+python src/outside/repair.py
+python src/outside/final_test.py
+python src/outside/heatmaps.py
+```
+
+`repair.py` trains 42 models and can be stopped and restarted. `final_test.py` and `heatmaps.py` refuse to run when
+their result files exist, and those files are committed here. To repeat the study, use your own copy with
+`docs/outside_repair/final/` and `docs/outside_repair/heatmaps/` removed.

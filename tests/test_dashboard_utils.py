@@ -157,7 +157,7 @@ def test_choosing_a_sample_runs_the_whole_page():
     from streamlit.testing.v1 import AppTest
 
     assert all((dashboard_app.SAMPLES_DIR / name).is_file() for name in dashboard_app.SAMPLES.values())
-    app = AppTest.from_file("dashboard/app.py", default_timeout=120).run()
+    app = AppTest.from_file(dashboard_app.__file__, default_timeout=120).run()
     assert not app.exception
     file_name = dashboard_app.SAMPLES["Pneumonia, bacterial"]
     app.button(key=f"sample_{file_name}").click().run()
@@ -165,6 +165,7 @@ def test_choosing_a_sample_runs_the_whole_page():
     assert any("Model predicts" in block.value for block in app.markdown)
     assert dashboard_app.FINDINGS_FIGURE.is_file()
     assert dashboard_app.TRANSFER_FIGURE.is_file()
+    assert dashboard_app.REPAIR_FIGURE.is_file()
     # Streamlit Cloud failed to serve st.image files, so every picture is written into the page.
     assert "st.image(" not in Path(dashboard_app.__file__).read_text(encoding="utf-8")
 

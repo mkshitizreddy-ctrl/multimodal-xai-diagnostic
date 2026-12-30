@@ -351,6 +351,7 @@ SAMPLES = {
 REPO_URL = "https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic"
 FINDINGS_FIGURE = Path(__file__).resolve().parents[1] / "docs" / "assets" / "evidence_dark.svg"
 TRANSFER_FIGURE = FINDINGS_FIGURE.with_name("transfer_dark.svg")
+REPAIR_FIGURE = FINDINGS_FIGURE.with_name("repair_dark.svg")
 
 
 def sample_label(name: str) -> str:
@@ -428,6 +429,21 @@ def render_findings():
             TRANSFER_FIGURE.read_bytes(),
             "image/svg+xml",
             "Test AUROC on the model's own dataset and at an outside hospital",
+        )
+    text_col, figure_col = st.columns([2, 3], gap="large")
+    with text_col:
+        st.markdown(
+            "**Repair raised the score, not the trust.** On Vietnam X-rays set aside for one final test, "
+            "matching the framing and brightness lifted the score from 0.673 to 0.749. Retraining on 500 "
+            "local X-rays gave 0.763. Most of the drop is still unexplained.\n\n"
+            "The main heatmap check got slightly worse, and no heatmap found the disease better than one "
+            "average box used for every child."
+        )
+    with figure_col:
+        render_picture(
+            REPAIR_FIGURE.read_bytes(),
+            "image/svg+xml",
+            "Outside score and heatmap agreement before and after repair",
         )
     text_col, figure_col = st.columns([2, 3], gap="large")
     with text_col:
