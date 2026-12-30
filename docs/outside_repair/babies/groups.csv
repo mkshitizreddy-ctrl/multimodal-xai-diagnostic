@@ -1,0 +1,7 @@
+group,models,pneumonia,no_finding,auroc_mean,auroc_std
+all,"Guangzhou, fixed images",732,4113,0.7054,0.0086
+all,Vietnam,732,4113,0.7916,0.0103
+under 1 year,"Guangzhou, fixed images",313,1499,0.6377,0.0124
+under 1 year,Vietnam,313,1499,0.7446,0.0179
+1 to 5 years,"Guangzhou, fixed images",336,2069,0.7191,0.0024
+1 to 5 years,Vietnam,336,2069,0.7906,0.0065
