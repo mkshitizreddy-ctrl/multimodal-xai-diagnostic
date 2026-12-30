@@ -1,0 +1,23 @@
+group,images,pneumonia,no_finding,auroc
+all,original,732,4113,0.6463
+radiologist A,original,71,1311,0.631
+radiologist B,original,132,1110,0.6353
+radiologist C,original,85,1080,0.6687
+radiologist D,original,188,180,0.742
+radiologist E,original,168,177,0.6484
+radiologist F,original,88,255,0.7339
+dense,original,208,4113,0.6947
+other findings,original,524,4113,0.6271
+under 1 year,original,313,1499,0.5748
+1 to 5 years,original,336,2069,0.6521
+all,framing_and_brightness,732,4113,0.7056
+radiologist A,framing_and_brightness,71,1311,0.7257
+radiologist B,framing_and_brightness,132,1110,0.7212
+radiologist C,framing_and_brightness,85,1080,0.738
+radiologist D,framing_and_brightness,188,180,0.7639
+radiologist E,framing_and_brightness,168,177,0.71
+radiologist F,framing_and_brightness,88,255,0.704
+dense,framing_and_brightness,208,4113,0.7274
+other findings,framing_and_brightness,524,4113,0.6969
+under 1 year,framing_and_brightness,313,1499,0.6379
+1 to 5 years,framing_and_brightness,336,2069,0.7193
