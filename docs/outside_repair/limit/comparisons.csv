@@ -1,0 +1,7 @@
+change,comparison,value,ci_low,ci_high,min_model,max_model,interval_percent
+chest_start,main: all images,0.0406,0.0248,0.0574,0.0341,0.0504,97.5
+chest_start,extra: under 1 year,0.0248,-0.0097,0.0586,0.0122,0.0475,99.0
+chest_start,extra: fainter pneumonia,0.0452,0.0237,0.0702,0.036,0.0597,99.0
+large_images,main: all images,0.0222,0.0091,0.035,0.0118,0.0387,97.5
+large_images,extra: under 1 year,0.0122,-0.0136,0.0351,-0.0102,0.0465,99.0
+large_images,extra: fainter pneumonia,0.0243,0.0066,0.0418,0.0131,0.0441,99.0

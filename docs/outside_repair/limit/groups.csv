@@ -1,0 +1,19 @@
+group,models,pneumonia,no_finding,auroc_mean,auroc_std
+all,control,732,4113,0.7916,0.0103
+all,chest_start,732,4113,0.8321,0.0017
+all,large_images,732,4113,0.8138,0.0061
+under 1 year,control,313,1499,0.7446,0.0179
+under 1 year,chest_start,313,1499,0.7694,0.0063
+under 1 year,large_images,313,1499,0.7569,0.0178
+1 to 5 years,control,336,2069,0.7906,0.0065
+1 to 5 years,chest_start,336,2069,0.8378,0.004
+1 to 5 years,large_images,336,2069,0.8217,0.0036
+fainter pneumonia,control,524,4113,0.7713,0.0148
+fainter pneumonia,chest_start,524,4113,0.8165,0.0021
+fainter pneumonia,large_images,524,4113,0.7956,0.0046
+dense pneumonia,control,208,4113,0.8426,0.0022
+dense pneumonia,chest_start,208,4113,0.8716,0.0011
+dense pneumonia,large_images,208,4113,0.8597,0.0103
+"all, same-radiologist pairs",control,732,4113,0.8128,0.0081
+"all, same-radiologist pairs",chest_start,732,4113,0.8518,0.0044
+"all, same-radiologist pairs",large_images,732,4113,0.8328,0.0082
