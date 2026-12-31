@@ -252,6 +252,13 @@ def main():
         help="Override train_cfg['logging']['log_dir'] without editing the config file.",
     )
 
+    parser.add_argument(
+        "--backbone-weights",
+        default=None,
+        help="File with a state dict for model.features, loaded instead of the ImageNet weights. "
+        "Used by src/outside/start_test.py.",
+    )
+
     args = parser.parse_args()
 
     data_cfg = load_config(args.data_config)
@@ -296,6 +303,9 @@ def main():
         use_cbam=train_cfg["model"].get("use_cbam", False),
         use_se=train_cfg["model"].get("use_se", False),
     ).to(device)
+
+    if args.backbone_weights is not None:
+        model.features.load_state_dict(torch.load(args.backbone_weights, map_location=device))
 
     criterion = nn.BCEWithLogitsLoss()
 
