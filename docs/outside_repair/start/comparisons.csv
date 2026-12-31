@@ -1,0 +1,4 @@
+comparison,images,value,ci_low,ci_high,min_pair,max_pair,pairs_improved,interval_percent
+main,original,-0.0356,-0.0641,-0.0093,-0.086,0.0067,1,95
+safety at home,Guangzhou test set,-0.0022,-0.0047,-0.0004,-0.0041,-0.0008,0,95
+extra,framing_and_brightness,-0.0172,-0.0425,0.0085,-0.0372,0.011,1,99

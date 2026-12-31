@@ -1,0 +1,10 @@
+images,models,auroc_mean,auroc_std
+original,"Guangzhou, imagenet start",0.6611,0.0235
+original,"Guangzhou, chest start",0.6254,0.0182
+original,chest X-ray model alone,0.5018,
+framing_and_brightness,"Guangzhou, imagenet start",0.7025,0.0132
+framing_and_brightness,"Guangzhou, chest start",0.6853,0.0096
+framing_and_brightness,chest X-ray model alone,0.4611,
+Guangzhou test set,"Guangzhou, imagenet start",0.9975,0.001
+Guangzhou test set,"Guangzhou, chest start",0.9953,0.0006
+Guangzhou test set,chest X-ray model alone,0.7379,
