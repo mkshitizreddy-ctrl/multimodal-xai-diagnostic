@@ -1,6 +1,6 @@
-# Can you trust a 0.998 pneumonia classifier?
+# Can You Trust a Near-Perfect Pneumonia Classifier? Shortcuts, Outside-Hospital Failure and Partial Repair in Children's Chest X-Rays
 
-An explainable-AI study of pneumonia detection in children's chest X-rays. The model scores 0.998 AUROC on its own test set. **At another hospital it falls to about 0.65**, and training on the lungs only did not prevent that. Retraining on local X-rays raised the score, but the heatmaps did not show that it had learned to look at the disease.
+An explainable-AI study of pneumonia detection in children's chest X-rays. On its own test set the model scores 0.997 AUROC. **At another hospital it falls to 0.652** (both are averages of three training runs), and training on the lungs only did not prevent that. Retraining on local X-rays raised the score, but the heatmaps did not show that it had learned to look at the disease.
 
 [![Tests](https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic/actions/workflows/tests.yml/badge.svg)](https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic/actions)
 

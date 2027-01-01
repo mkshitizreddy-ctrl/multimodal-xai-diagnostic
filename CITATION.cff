@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this repository, please cite it as below."
-title: "Explainable Multimodal Pneumonia Classification"
+title: "Can You Trust a Near-Perfect Pneumonia Classifier? Shortcuts, Outside-Hospital Failure and Partial Repair in Children's Chest X-Rays"
 type: software
 authors:
   - family-names: "Reddy"
@@ -12,7 +12,7 @@ version: "3.0"
 date-released: 2026-10-30
 abstract: >-
   DenseNet-121 with CBAM/SE attention for chest X-ray pneumonia classification, evaluated on a
-  patient-disjoint, deduplicated split, with synthetic-tabular fusion, Grad-CAM localization and
+  deduplicated split that is patient-disjoint for the pneumonia images, with synthetic-tabular fusion, Grad-CAM localization and
   counterfactual explanations, and a Streamlit dashboard. Research code; not a medical device.
 keywords:
   - pneumonia

@@ -41,7 +41,11 @@ from src.explain.counterfactual import (
 from src.explain.gradcam import ChestXrayExplainer
 from src.models.vision_encoder import ChestXrayVisionModel
 
-st.set_page_config(page_title="Explainable Chest X-ray Diagnosis", layout="wide")
+STUDY_TITLE = (
+    "Can You Trust a Near-Perfect Pneumonia Classifier? "
+    "Shortcuts, Outside-Hospital Failure and Partial Repair in Children's Chest X-Rays"
+)
+st.set_page_config(page_title=STUDY_TITLE, layout="wide")
 
 # Palette lives here as the single source of truth (also referenced in
 # .streamlit/config.toml for Streamlit's own native widgets). Kept as a
@@ -118,6 +122,7 @@ def _inject_theme_css():
             font-family: 'Inter', sans-serif;
             font-weight: 700;
             font-size: 1.7rem;
+            text-wrap: balance;
             color: {PALETTE["text"]};
             margin-bottom: 0.2rem;
         }}
@@ -631,7 +636,7 @@ def main():
     model, classes, device, is_trained = load_vision_model()
 
     st.markdown(
-        '<h1 class="app-title">Explainable Chest X-ray Diagnosis</h1>',
+        f'<h1 class="app-title">{STUDY_TITLE}</h1>',
         unsafe_allow_html=True,
     )
     st.markdown(

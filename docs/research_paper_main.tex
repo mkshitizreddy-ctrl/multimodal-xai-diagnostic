@@ -6,8 +6,8 @@
 \usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 
-\title{Explainable Pneumonia Classification from Chest X-Rays Using DenseNet-121, CBAM, and Multimodal Fusion}
-\author{Kshitiz Reddy.M \\ M.Tech Artificial Intelligence \\ Bennett University \\ \small Code: \url{https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic}}
+\title{Can You Trust a Near-Perfect Pneumonia Classifier? \\ Shortcuts, Outside-Hospital Failure and Partial Repair in Children's Chest X-Rays}
+\author{M. Kshitiz Reddy \\ M.Tech Artificial Intelligence \\ Bennett University \\ \small Code: \url{https://github.com/mkshitizreddy-ctrl/multimodal-xai-diagnostic}}
 \date{\today}
 
 \begin{document}
@@ -17,7 +17,7 @@
 This work studies DenseNet-121 with Convolutional Block Attention Module (CBAM) attention for binary
 pneumonia classification from pediatric chest X-rays, together with post-hoc Grad-CAM explanations,
 late fusion with synthetic tabular attributes, and an audit of what the classifier relies on. On a final
-patient-disjoint, deduplicated evaluation (1,165 test images) the vision model reached near-ceiling AUROC
+deduplicated evaluation (1,165 test images), proven patient-disjoint only for the pneumonia images, the vision model reached near-ceiling AUROC
 (0.9978); fusion AUROC rose from 0.9982 to 1.0000 as the injected synthetic signal strengthened, which
 shows that the implementation can exploit correlated multimodal signal, not clinical validity with real
 patient records; and Grad-CAM maps were entirely zero for 23\% of test images. Frozen-model interventions,
@@ -43,9 +43,9 @@ whereas label smoothing did, without a statistically confirmed cost to ranking p
 
 \clearpage
 \section*{Declaration}
-I, Kshitiz Reddy.M, a student of M.Tech Artificial Intelligence at Bennett University, hereby declare that
-the work presented in this report, titled \emph{``Explainable Pneumonia Classification from Chest X-Rays
-Using DenseNet-121, CBAM, and Multimodal Fusion''}, is my own work.
+I, M. Kshitiz Reddy, a student of M.Tech Artificial Intelligence at Bennett University, hereby declare that
+the work presented in this report, titled \emph{``Can You Trust a Near-Perfect Pneumonia Classifier? Shortcuts,
+Outside-Hospital Failure and Partial Repair in Children's Chest X-Rays''}, is my own work.
 
 \medskip
 I further declare that:
@@ -61,7 +61,7 @@ I further declare that:
 \noindent
 \begin{tabular}{@{}ll@{}}
 Signature: & \rule{6cm}{0.4pt} \\[1.2em]
-Name: & Kshitiz Reddy.M \\[0.6em]
+Name: & M. Kshitiz Reddy \\[0.6em]
 Enrollment No.: & \rule{6cm}{0.4pt} \\[0.6em]
 Programme: & M.Tech Artificial Intelligence, Bennett University \\[0.6em]
 Date: & \rule{6cm}{0.4pt} \\
