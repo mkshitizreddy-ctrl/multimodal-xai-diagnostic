@@ -4,6 +4,7 @@
 \usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \title{Can You Trust a Near-Perfect Pneumonia Classifier? \\ Shortcuts, Outside-Hospital Failure and Partial Repair in Children's Chest X-Rays}
@@ -273,6 +274,36 @@ use three seeds, so the reported standard deviations are rough guides; gray-fill
 interventions are out of distribution for the model; no multiplicity adjustment
 was applied; and, apart from the outside data (Sections~\ref{sec:external} and~\ref{sec:repair}), everything is on one paediatric data set.
 
+\section{Future Work}
+\label{sec:future}
+Six follow-up tests on the VinDr-PCXR images, reported in the project repository, shape these next steps. Five of them
+reused the same 4,845 images and are exploratory.
+
+\begin{enumerate}
+  \item \textbf{Confirm the repair at a new hospital.} Every outside image so far comes from one data set. With 100 local
+  images, starting from a public chest X-ray model instead of our source models gave $+0.038$ AUROC in the exploratory
+  test, but $+0.021$ (95\% CI: $-0.003$ to $0.045$) when repeated on other images of the same data set, which is
+  unclear. A fair test needs original, unedited images of children, patient identifiers, a clear licence, enough
+  pneumonia cases for a narrower interval, and rules fixed before the first score.
+  \item \textbf{Explain the rest of the drop.} Framing and brightness explain only part of it. Equipment and disease severity could not
+  be separated here. This needs scanner and severity records, and several radiologists labelling the same images under
+  one definition.
+  \item \textbf{Study children under one year.} Models trained in Vietnam reached 0.745 under one year and 0.791 at one
+  to five years. Results should be reported by age, and training with more infants should be tested.
+  \item \textbf{Combine the two better recipes.} With about 3,900 local images, a chest X-ray start ($+0.041$) and larger
+  images ($+0.022$) each helped. They have not been tested together. The data behind any public starting model must
+  first be checked for overlap with the test images.
+  \item \textbf{Make explanations earn trust.} No heatmap beat one average box, and none was made for the follow-up models. Training
+  with radiologists' boxes should be tested, with boxes from several readers and the average box as the minimum to beat.
+  \item \textbf{Test which shortcuts the model uses.} File size alone reaches 0.980, which shows that a cue exists, not that the
+  model uses it. Training images from both classes should be exported in the same way, and the tests repeated.
+  \item \textbf{Move towards realistic use.} At the original threshold the full-image models found 15\% of the outside pneumonia.
+  Thresholds and calibration should be set and checked with local data, and the fusion model needs real patient
+  measurements instead of synthetic ones.
+  \item \textbf{Strengthen the statistics.} The remaining three-seed comparisons and the sweep of label-smoothing values
+  should be extended to five seeds, and patient-linked data should replace image-level splits.
+\end{enumerate}
+
 \section{Conclusion}
 DenseNet-121 provides strong held-out ranking performance for this research
 prototype, and the fusion configuration improves the reported point
@@ -296,10 +327,7 @@ central box, the region outside the lungs, and cues recoverable from file size, 
 evidence the model uses. On an outside paediatric data set AUROC fell to about
 0.65 whether the models had been trained on full images or on the lungs only. Framing and brightness explained part of this drop, and 500 local images raised AUROC from
 0.673 to 0.763 on held-out images, but the primary heatmap check became slightly worse. A better score was therefore
-not evidence of better localization. Future work should explain the rest of the drop, use patient-linked data, and
-extend the remaining three-seed comparisons and the label-smoothing value
-sweep to five seeds for full statistical consistency with the results
-reported here.
+not evidence of better localization. Section~\ref{sec:future} sets out the next steps.
 
 \section*{Code Availability}
 The complete source code, experiment configurations, per-run results and the automated test suite for this

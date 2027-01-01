@@ -102,6 +102,22 @@ dashboard/  Streamlit demo
 docs/       Reports and result files (index: docs/README.md)
 ```
 
+## What should come next
+
+The most important step is a test at a **new hospital**. Every outside X-ray so far comes from one dataset in Vietnam.
+
+| Next step | Why: what the results show so far |
+|---|---|
+| Confirm the repair at a new hospital | With 100 local X-rays, a public chest X-ray model was a better start than ours by 0.038, but only by 0.021 (-0.003 to 0.045) in a repeat, which is unclear |
+| Explain the rest of the drop | Framing and brightness explain only part. Machines and how ill the children were are untested |
+| Study babies under 1 year | Models trained in Vietnam score 0.745 on them, against 0.791 at 1 to 5 years |
+| Combine larger images with a chest X-ray start | Each helped alone (+0.022 and +0.041). They were not tested together |
+| Make heatmaps that earn trust | No heatmap beat one average box. Training with radiologists' boxes is untested |
+| Find out which shortcuts the model uses | File size alone scores 0.980, which shows a cue exists, not that the model uses it |
+| Set thresholds locally and use real vitals | The old threshold found 15% of the outside pneumonia, and the vitals here are synthetic |
+
+Most of these numbers come from exploratory tests that used the same X-rays many times: [six follow-up tests](docs/outside_repair/README.md#4-six-follow-up-tests-what-helped-and-what-did-not).
+
 ## Limitations
 
 - Tabular features (including age, gender, temperature, and SpO₂) are synthetic and intentionally correlated with the target at different signal strengths.
