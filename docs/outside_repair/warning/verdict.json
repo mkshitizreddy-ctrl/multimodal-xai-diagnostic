@@ -1,0 +1,31 @@
+{
+  "demo_model": {
+    "notices_other_hospital": "failed",
+    "simple_check_notices": "good",
+    "beats_simple_check": "failed",
+    "catches_wrong_answers": "good",
+    "may_only_react_to_pneumonia": false,
+    "demo_gets": "no warning",
+    "demo_may_link_warning_to_wrong_answers": false
+  },
+  "other_runs": {
+    "123": {
+      "notices_other_hospital": "failed",
+      "simple_check_notices": "good",
+      "beats_simple_check": "failed",
+      "catches_wrong_answers": "good",
+      "may_only_react_to_pneumonia": false,
+      "demo_gets": "no warning",
+      "demo_may_link_warning_to_wrong_answers": false
+    },
+    "2024": {
+      "notices_other_hospital": "failed",
+      "simple_check_notices": "good",
+      "beats_simple_check": "failed",
+      "catches_wrong_answers": "good",
+      "may_only_react_to_pneumonia": false,
+      "demo_gets": "no warning",
+      "demo_may_link_warning_to_wrong_answers": false
+    }
+  }
+}
