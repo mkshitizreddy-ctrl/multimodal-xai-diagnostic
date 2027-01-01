@@ -1,0 +1,13 @@
+split,start,local_images,auroc_mean,auroc_std,auroc_min,auroc_max
+holdout,chest,100,0.7518,0.017,0.7233,0.7749
+holdout,chest,500,0.7761,0.0096,0.7592,0.7896
+holdout,guangzhou,100,0.741,0.0134,0.7189,0.7645
+holdout,guangzhou,500,0.763,0.0231,0.7327,0.8012
+holdout,imagenet,100,0.6669,0.0252,0.6125,0.6931
+holdout,imagenet,500,0.7084,0.0312,0.6549,0.7536
+test,chest,100,0.7685,0.0131,0.7483,0.7915
+test,chest,500,0.8009,0.0084,0.7881,0.8154
+test,guangzhou,100,0.7375,0.0186,0.6968,0.755
+test,guangzhou,500,0.7717,0.0198,0.728,0.7919
+test,imagenet,100,0.6828,0.0271,0.651,0.7318
+test,imagenet,500,0.7283,0.017,0.7058,0.7673
