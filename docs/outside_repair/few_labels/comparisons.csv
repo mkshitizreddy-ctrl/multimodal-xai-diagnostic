@@ -1,0 +1,5 @@
+comparison,local_images,value,ci_low,ci_high,min_run,max_run,runs_improved,runs_worse,interval_percent
+main: chest - guangzhou,100,0.0379,0.0154,0.0627,0.0082,0.0754,9,0,97.5
+main: chest - guangzhou,500,0.0168,-0.0029,0.0383,-0.0055,0.0396,8,1,97.5
+extra: chest - imagenet,100,0.0801,0.0534,0.1091,0.048,0.1366,9,0,99.0
+extra: chest - imagenet,500,0.0561,0.0343,0.0787,0.0276,0.0786,9,0,99.0
