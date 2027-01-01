@@ -147,6 +147,47 @@ starts on them were known before its rules were written. A set from Dhaka, Bangl
 no licence, and its images had already been cropped by hand and changed in contrast. Another study also found signs of the
 diagnosis in the image borders ([Alam, 2026](https://arxiv.org/abs/2609.05140)).
 
+## 5. A warning for unfamiliar X-rays failed
+
+The demo gives a normal score for any X-ray, even one from another hospital. This test asked if the model could warn the user
+that an X-ray is unlike its training images. The rules were written before the run: [`PLAN_8_WARNING.md`](PLAN_8_WARNING.md).
+It ran once, on 1 January 2027. Nothing was trained.
+
+**The method.** Each X-ray was compared with the 3,727 Guangzhou training images, using the numbers inside the model. A large
+distance to the 10th closest one gave a warning. The level was set on Guangzhou validation images only. A **simple check** used
+the same distance, but only on brightness, contrast and shape (width divided by height).
+
+| X-rays that got a warning (model in the demo) | Model's own numbers | Simple check |
+|---|---|---|
+| Guangzhou test (1,165), false alarms | 5.8% | 4.0% |
+| **Vietnam hold-out and official test (2,289)** | **41.6%** | **97.8%** |
+
+| Question | Verdict by the written rule |
+|---|---|
+| Does it notice the other hospital? | Failed: 41.6%, and the rule asked for 80% |
+| Does it beat the simple check? | Failed: 56 points lower (95% interval 52 to 60) |
+| Does it catch wrong answers? | Good: AUROC 0.804 (0.788 to 0.818), but see below |
+
+The two other training runs got the same verdicts. They warned on 17% and 46% of the Vietnam X-rays.
+
+**The "good" for the third question is misleading.** In Vietnam, the warning mostly meant "the model said pneumonia":
+
+| Model's answer in Vietnam | X-rays | Got a warning |
+|---|---|---|
+| Pneumonia, wrong | 440 | 99.8% |
+| Pneumonia, right | 141 | 98% |
+| Normal, right | 1,496 | 21% |
+| Normal, wrong (missed pneumonia) | 212 | 32% |
+
+Most of the "pneumonia" answers were wrong there, so the warning seemed to catch mistakes. But it came just as often when that
+answer was right, and it stayed silent for 68% of the missed pneumonia. The plan had a check for this kind of problem, a
+comparison of X-rays with the same label. It passed, so it was too weak. The plan also expected most mistakes to be missed
+pneumonia. For this model, at its 50% cut-off, most were false pneumonia.
+
+**What follows.** By the written rule the demo gets no warning, and no other method was tried. The simple check noticed the other
+hospital, but not the mistakes: it warned on 98% of the right answers and 97% of the wrong ones. It is a lead for a new hospital,
+because these Vietnam X-rays had been used before. Which of its three numbers made the difference was not tested.
+
 ## What this does not show
 
 - **Why the rest of the score is lost.** Framing, brightness, JPEG saving, radiologists and age were tested. Machines and how
@@ -172,3 +213,5 @@ The follow-up scripts are `reader_test.py`, `local_age_test.py`, `limit_test.py`
 `repeat_test.py` in `src/outside/`. Run them in this order, after the commands above. Each refuses to run again while its
 results are here (`readers/`, `babies/`, `limit/`, `start/`, `few_labels/`, `repeat/`). `python scripts/plot_followup.py`
 redraws the chart of section 4.
+
+The warning test of section 5 is `warning_test.py`, with its totals in `warning/`. It also refuses to run again.
