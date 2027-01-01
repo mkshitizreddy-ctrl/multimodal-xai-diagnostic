@@ -1,7 +1,7 @@
 @echo off
 title Outside hospital: few labels test (18 short training runs)
 cd /d "%~dp0"
-set PY=C:\Users\mkshi\miniconda3\envs\ai_env\python.exe
+set PY=%USERPROFILE%\miniconda3\envs\ai_env\python.exe
 %PY% src/outside/few_labels_test.py || goto fail
 echo FEW LABELS TEST FINISHED
 pause
